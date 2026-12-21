@@ -5,12 +5,12 @@
  *
  * Piny:
  *   P5.4 / pin 1  - przycisk Power (aktywny wysoki, P5.4 jako I/O)
- *   P3.0 / pin 5  - dioda statusu (aktywna wysoka)
+ *   P3.1 / pin 6  - dioda statusu (aktywna wysoka, styki obok GND na UART)
  *   P5.5 / pin 3  - cewka przekaźnika (aktywny wysoki = cewka załączona,
  *                   styki NC otwarte = drukarka OFF; niski = NC zamknięte = drukarka ON)
  *   P3.2 / pin 7  - sygnał pracy drukarki przez Q2 (niski = praca)
  *   P3.3 / pin 8  - zwarcie 5 V z komparatora U3 (niski = awaria)
- *   P3.1 / pin 6  - nieużywany (utrzymywany nisko)
+ *   P3.0 / pin 5  - nieużywany (utrzymywany nisko, dioda OFF wyłączona)
  */
 
 #include <8051.h>
@@ -62,12 +62,12 @@ static void enter_state(uint8_t s)
     switch (s) {
     case ST_STANDBY:
         P5_5 = 1;   /* cewka ON -> NC otwarte -> drukarka OFF */
-        P3_0 = 1;
+        P3_1 = 1;
         btn_ctr = 0;
         break;
     case ST_STARTUP:
         P5_5 = 0;   /* cewka OFF -> NC zamknięte -> drukarka ON */
-        P3_0 = 1;
+        P3_1 = 1;
         state_timer = T_STARTUP;
         blank_ctr = T_BLANK;
         led_ctr = LED_SLOW;
@@ -75,17 +75,17 @@ static void enter_state(uint8_t s)
         break;
     case ST_WORKING:
         P5_5 = 0;
-        P3_0 = 0;
+        P3_1 = 0;
         break;
     case ST_SHUTDOWN:
         P5_5 = 0;
-        P3_0 = 1;
+        P3_1 = 1;
         state_timer = T_SHUTDOWN;
         led_ctr = LED_FAST;
         break;
     case ST_NO_KLIPPER:
         P5_5 = 0;   /* drukarka nadal zasilana przez 1 h */
-        P3_0 = 1;
+        P3_1 = 1;
         led_ctr = 10;       /* jednostka 100 ms */
         no_phase = 0;
         state_timer = T_NO_KLIPPER;
@@ -93,7 +93,7 @@ static void enter_state(uint8_t s)
         break;
     case ST_FAULT:
         P5_5 = 1;   /* cewka ON -> NC otwarte -> drukarka OFF */
-        P3_0 = 1;
+        P3_1 = 1;
         led_ctr = LED_FAULT;
         break;
     }
@@ -126,7 +126,7 @@ static void on_tick(void)
     case ST_STARTUP:
         if (--led_ctr == 0) {
             led_ctr = LED_SLOW;
-            P3_0 = !P3_0;
+            P3_1 = !P3_1;
         }
         if (blank_ctr) {
             blank_ctr--;
@@ -154,7 +154,7 @@ static void on_tick(void)
     case ST_SHUTDOWN:
         if (--led_ctr == 0) {
             led_ctr = LED_FAST;
-            P3_0 = !P3_0;
+            P3_1 = !P3_1;
         }
         if (!P3_3) {
             enter_state(ST_FAULT);
@@ -173,7 +173,7 @@ static void on_tick(void)
             led_ctr = 10;
             if (++no_phase >= 11)
                 no_phase = 0;
-            P3_0 = (no_phase == 0 || no_phase == 2);
+            P3_1 = (no_phase == 0 || no_phase == 2);
         }
         if (++sec_div >= 100) {
             sec_div = 0;
@@ -195,7 +195,7 @@ static void on_tick(void)
     default: /* ST_FAULT */
         if (--led_ctr == 0) {
             led_ctr = LED_FAULT;
-            P3_0 = !P3_0;
+            P3_1 = !P3_1;
         }
         break;
     }
@@ -210,9 +210,9 @@ void timer0_isr(void) __interrupt(1)
 
 void main(void)
 {
-    /* Dioda LED: P3.0 push-pull, P3.1 nisko (dioda ON wyłączona) */
-    P3_0 = 1;
-    P3_1 = 0;
+    /* Dioda statusu: P3.1 push-pull, P3.0 nisko (dioda OFF wyłączona) */
+    P3_0 = 0;
+    P3_1 = 1;
     P3_2 = 1;
     P3_3 = 1;
     P5_4 = 1;

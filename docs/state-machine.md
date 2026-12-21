@@ -5,11 +5,11 @@
 | Pin | Kierunek | Funkcja |
 |---|---|---|
 | P5.4 (1) | wejście | Przycisk Power, aktywny wysoki; krótkie naciśnięcie w STANDBY, przytrzymanie ≥5 s wymusza OFF |
-| P3.0 (5) | wyjście push-pull | Dioda statusu, aktywna wysoka |
+| P3.1 (6) | wyjście push-pull | Dioda statusu, aktywna wysoka (TxD obok GND na UART) |
 | P5.5 (3) | wyjście | Cewka przekaźnika: 1 = cewka załączona = styki NC otwarte = drukarka OFF; 0 = cewka OFF = NC zamknięte = drukarka ON |
 | P3.2 (7) | wejście | Sygnał pracy/wyłączenia z drukarki przez `Q2`, niski = praca |
 | P3.3 (8) | wejście | Zwarcie 5 V z komparatora `U3`, aktywne niskie |
-| P3.1 (6) | nieużywany | Utrzymywać nisko / wysoką impedancję |
+| P3.0 (5) | wyjście push-pull | Nieużywany, utrzymywany nisko (dioda OFF wyłączona) |
 
 ## Przekaźnik — wykorzystane styki NC
 
@@ -42,7 +42,7 @@ główny jest załączony).
 
 ## Tabela stanów
 
-| Stan | Cewka P5.5 | Styki NC / LOUT | LED P3.0 | Opis |
+| Stan | Cewka P5.5 | Styki NC / LOUT | LED P3.1 | Opis |
 |---|---|---|---|---|
 | `OFF` | — | — | wyłączona | Brak 230 V / brak +5 V |
 | `STANDBY` | 1 (cewka ON) | NC otwarte / OFF | świeci ciągle | Moduł zasilany, czekanie na przycisk |
@@ -95,7 +95,7 @@ główny jest załączony).
 ### NO_KLIPPER — brak połączenia z Klipperem
 - Wejście: `STARTUP` po 90 s bez `P3.2 = LOW`.
 - `P5.5 = 0`, NC zamknięte, LOUT ON — drukarka pozostaje zasilana.
-- LED P3.0: 2 krótkie błyski (100 ms on / 100 ms off ×2) + przerwa ~800 ms.
+- LED P3.1: 2 krótkie błyski (100 ms on / 100 ms off ×2) + przerwa ~800 ms.
 - Trwa maksymalnie **1 godzinę** (3600 s):
   - jeśli `P3.2 = LOW` (Klipper wystartuje) → `WORKING`, LED gaśnie,
   - jeśli `P3.3 = 0` (zwarcie 5 V) → `FAULT`, natychmiast `P5.5 = 1`
@@ -126,7 +126,7 @@ do `SHUTDOWN` — są one poprawne dla Manta. Szczegóły: `docs/manta-klipper.m
 
 ## Stany a Manta M8P / Voron Trident
 
-| Stan | Manta `PS-ON` | `Q2` | `P3.2` | Cewka P5.5 / LOUT | LED `P3.0` |
+| Stan | Manta `PS-ON` | `Q2` | `P3.2` | Cewka P5.5 / LOUT | LED `P3.1` |
 |---|---|---|---|---|---|
 | Brak 230 V | brak zasilania | — | — | — | wyłączona |
 | STANBY | niski / brak | zatkany | wysoki | cewka ON / LOUT OFF | świeci ciągle |

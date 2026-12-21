@@ -34,7 +34,10 @@
 
 ## Diody na P3.0/P3.1
 
-- `P3.0` ma `R9 1K` + diodę `OFF` do GND; `P3.1` ma `R10 1K` + diodę `ON`.
+- `P3.1/TxD` ma już `R10 1K` + diodę `ON` do GND (obok GND na złączu UART)
+  i to ona pełni rolę diody statusu — aktywna wysoka.
+- `P3.0/RxD` ma `R9 1K` + diodę `OFF` do GND; firmware utrzymuje `P3.0 = 0`,
+  żeby ta dioda nie świeciła.
 - Podczas transmisji ISP diody mogą migać — to normalne.
 - Obciążenie 1K nie powinno blokować ISP, ale przy problemach odłącz panel
   zewnętrzny lub diodę na czas programowania.

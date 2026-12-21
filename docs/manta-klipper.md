@@ -57,7 +57,7 @@ wentylatora (np. `PE5`) skonfigurowanego jako zwykłe wyjście cyfrowe
 
 ## Mapowanie stanów
 
-| Stan | Manta `PS-ON` | `Q2` | `P3.2` | Cewka P5.5 / styki NC & LOUT | LED `P3.0` |
+| Stan | Manta `PS-ON` | `Q2` | `P3.2` | Cewka P5.5 / styki NC & LOUT | LED `P3.1` |
 |---|---|---|---|---|---|
 | Brak 230 V | brak zasilania | — | — | — | wyłączona |
 | STANBY | niski / brak | zatkany | wysoki | cewka ON / NC otwarte / LOUT OFF | świeci ciągle |
@@ -79,7 +79,7 @@ W firmware `firmware/main.c` odpowiadają za to warunki `if (!P3_2)`
 ## Przebieg dla Voron Trident
 
 1. Włącznik główny ON → moduł w STANBY (cewka załączona, NC otwarte),
-   dioda `P3.0` świeci ciągle.
+   dioda `P3.1` świeci ciągle.
 2. Przycisk Power (`P5.4`) → cewka wyłączona, NC zamyka LOUT, Manta dostaje
    zasilanie, start 90 s.
 3. Klipper startuje i ustawia `PC3 = HIGH` → `P3.2 = LOW` → WORKING, dioda OFF.

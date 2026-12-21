@@ -11,8 +11,8 @@ oraz `docs/STC15W201S_Features.pdf`.
 | 2 | VCC | +5V, `C3 1uF`, `C4 100n` | Zasilanie MCU |
 | 3 | P5.5 | przez sieć do `R3 100` → baza `Q1` | Sterowanie przekaźnikiem (aktywny wysoki) |
 | 4 | GND | GND | Masa |
-| 5 | P3.0/RxD | `R9 1K` → dioda `OFF` → GND; złącze UART | Dioda statusu (aktywna wysoka) |
-| 6 | P3.1/TxD | `R10 1K` → dioda `ON` → GND; złącze UART | Nieużywany w trakcie pracy; linia ISP |
+| 5 | P3.0/RxD | `R9 1K` → dioda `OFF` → GND; złącze UART | Nieużywany; utrzymywany nisko (dioda OFF wyłączona) |
+| 6 | P3.1/TxD | `R10 1K` → dioda `ON` → GND; złącze UART | Dioda statusu (aktywna wysoka) |
 | 7 | P3.2/INT0 | kolektor `Q2`, `R2 4K7` do +5V | Wejście sygnału pracy/wyłączenia z `PS_ON_IN` (przez `Q2`) |
 | 8 | P3.3/INT1 | `R11 10K` do +5V, górny pin `SC_EN` | Wejście wykrywania zwarcia 5 V (aktywne niskie) |
 

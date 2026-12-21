@@ -35,16 +35,18 @@ LOUT modułu → L drukarki (wyjście za stykami przekaźnika)
 - Opcjonalnie szeregowo z przyciskiem można dodać 100–330 Ω i ochronę ESD
   przy dłuższym przewodzie.
 
-## Dioda statusu na P3.0
+## Dioda statusu na P3.1
 
-- `P3.0` → rezystor `1K` → anoda diody LED → katoda do GND.
-- Stan aktywny wysoki: `P3.0 = 1` zapala diodę.
-- W schemacie istnieje już `R9 1K` + dioda `OFF` podłączone do `P3.0` — można
+- `P3.1/TxD` → rezystor `1K` → anoda diody LED → katoda do GND.
+- Stan aktywny wysoki: `P3.1 = 1` zapala diodę.
+- Na złączu UART `TxD` (P3.1) znajduje się obok `GND`, co ułatwia podłączenie
+  diody panelowej.
+- W schemacie istnieje już `R10 1K` + dioda `ON` podłączone do `P3.1` — można
   je wykorzystać jako diodę statusu.
-- P3.0 skonfigurować jako wyjście push-pull.
-- `P3.1/TxD` i dioda `ON` (`R10 1K`) pozostają nieużywane; firmware powinien
-  utrzymywać P3.1 w stanie niskim lub wysokiej impedancji.
-- P3.0 jest wspólny z RxD/ISP: podczas programowania dioda może migać. Przy
+- P3.1 skonfigurować jako wyjście push-pull.
+- `P3.0/RxD` i dioda `OFF` (`R9 1K`) pozostają nieużywane; firmware utrzymuje
+  P3.0 w stanie niskim, żeby dioda `OFF` nie świeciła.
+- P3.1 jest wspólny z TxD/ISP: podczas programowania dioda może migać. Przy
   długim kablu do panelu warto odłączać panel na czas ISP.
 
 ## Zworka SC_EN
