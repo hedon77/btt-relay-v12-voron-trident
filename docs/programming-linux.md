@@ -48,16 +48,18 @@ Moduł — konwerter:
   Przy podłączonym 230 V na płycie jest niebezpieczne napięcie.
 - `D2 SS24` chroni przed wstecznym podaniem +5 V na wyjście `U1`.
 
-## Budowanie firmware
+## Budowanie firmware (opcjonalnie)
+
+Do zwykłego wgrania nie trzeba budować firmware — gotowy plik znajduje się
+w repozytorium: `firmware/prebuilt/firmware.ihx`.
+
+Jeśli chcesz zbudować ze źródeł:
 
 ```bash
 make -C firmware
 ```
 
-Wynik:
-
-- `firmware/build/firmware.ihx` — plik Intel HEX do wgrania,
-- `firmware/build/firmware.bin` — postać binarna.
+Wynik: `firmware/build/firmware.ihx` (Intel HEX) i `firmware/build/firmware.bin`.
 
 Kod jest ustawiony na **11.0592 MHz** wewnętrznego RC. Tę samą częstotliwość
 trzeba ustawić w narzędziu programującym.
@@ -75,8 +77,11 @@ dmesg | tail -20
 
 ```bash
 stcgal -P stc15 -p /dev/ttyUSB0 -t 11059 -o reset_pin_enabled=0 \
-    firmware/build/firmware.ihx
+    firmware/prebuilt/firmware.ihx
 ```
+
+Gotowy plik `firmware/prebuilt/firmware.ihx` jest w repozytorium — nie trzeba
+kompilować firmware. Pliki `firmware/build/...` są tylko dla budowania ze źródeł.
 
 - `-t 11059` — wewnętrzny RC 11.0592 MHz (w kHz),
 - `-o reset_pin_enabled=0` — pin 1 jako **P5.4/I/O** (nie `RST`),

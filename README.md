@@ -34,6 +34,20 @@ MIT — szczegóły w pliku `LICENSE`.
 
 ## Firmware
 
+### Gotowy plik do wgrania (bez kompilowania)
+
+W repozytorium znajdują się gotowe pliki:
+
+- `firmware/prebuilt/firmware.ihx` — Intel HEX do **STC-ISP** lub `stcgal`,
+- `firmware/prebuilt/firmware.bin` — wersja binarna,
+- `firmware/prebuilt/SHA256SUMS` — sumy kontrolne.
+
+Wystarczy pobrać `firmware.ihx` i wgrać przez UART — nie trzeba instalować
+SDCC ani kompilować źródeł. Instrukcje: `docs/programming-linux.md`
+i `docs/programming-windows.md`.
+
+### Budowanie ze źródeł (opcjonalnie)
+
 Źródła firmware znajdują się w `firmware/main.c` (SDCC, mcs51).
 
 ```bash

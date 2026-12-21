@@ -27,14 +27,14 @@ Moduł — konwerter:
 
 ## Przygotowanie pliku firmware
 
-Plik do wgrania to:
+Gotowy plik do wgrania jest w repozytorium:
 
 ```text
-firmware/build/firmware.ihx
+firmware/prebuilt/firmware.ihx
 ```
 
-Można go zbudować wcześniej na Linuxie (`make -C firmware`) albo na Windows
-w WSL/MSYS2 z zainstalowanym SDCC. STC-ISP przyjmuje plik Intel HEX
+Nie trzeba instalować SDCC ani kompilować źródeł. Plik można pobrać bezpośrednio
+z GitHuba lub z zakładki **Releases**. STC-ISP przyjmuje plik Intel HEX
 (`.ihx`) — po wybraniu pliku wyświetli jego rozmiar.
 
 ## Kroki w STC-ISP
@@ -61,7 +61,7 @@ Jeśli masz zainstalowany Python 3, można użyć `stcgal` również na Windows:
 
 ```powershell
 py -m pip install stcgal
-py -m stcgal -P stc15 -p COM3 -t 11059 -o reset_pin_enabled=0 firmware\build\firmware.ihx
+py -m stcgal -P stc15 -p COM3 -t 11059 -o reset_pin_enabled=0 firmware\prebuilt\firmware.ihx
 ```
 
 Po uruchomieniu polecenia wykonaj zimny start modułu. Zamień `COM3` na

@@ -39,7 +39,13 @@
 - Nie wymuszaj w firmware jednoczesnego silnego wyjścia na P3.0, gdy podłączony
   jest zewnętrzny konwerter; w trybie ISP user firmware nie działa.
 
-## Budowanie firmware
+## Gotowy firmware
+
+Gotowy plik do wgrania jest w repozytorium:
+`firmware/prebuilt/firmware.ihx` (oraz `firmware.bin` i `SHA256SUMS`).
+Nie trzeba instalować SDCC ani kompilować źródeł.
+
+## Budowanie firmware (opcjonalnie)
 
 ```bash
 sudo apt-get install sdcc
@@ -62,8 +68,10 @@ i miganie będą przesunięte.
 ```bash
 python3 -m pip install --user --break-system-packages stcgal
 stcgal -P stc15 -p /dev/ttyUSB0 -t 11059 -o reset_pin_enabled=0 \
-    firmware/build/firmware.ihx
+    firmware/prebuilt/firmware.ihx
 ```
+
+Dla wersji ze źródeł użyj `firmware/build/firmware.ihx`.
 
 Po uruchomieniu `stcgal` wykonaj **zimny start** modułu (odłącz i podłącz
 zasilanie). Parametr `reset_pin_enabled=0` ustawia pin 1 jako `P5.4/I/O`.
