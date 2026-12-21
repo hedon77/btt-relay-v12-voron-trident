@@ -64,7 +64,7 @@ Jeśli masz zainstalowany Python 3, można użyć `stcgal` również na Windows:
 
 ```powershell
 py -m pip install stcgal
-stcgal -P stc15 -p COM3 -b 19200 -t 11059 -o reset_pin_enabled=0 firmware\prebuilt\firmware.ihx
+py -m stcgal -P stc15 -p COM3 -b 19200 -t 11059 -o reset_pin_enabled=0 firmware\prebuilt\firmware.ihx
 ```
 
 Po uruchomieniu polecenia wykonaj zimny start modułu. Zamień `COM3` na
