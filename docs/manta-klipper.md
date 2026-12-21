@@ -63,7 +63,7 @@ wentylatora (np. `PE5`) skonfigurowanego jako zwykłe wyjście cyfrowe
 | STANBY | niski / brak | zatkany | wysoki | cewka ON / NC otwarte / LOUT OFF | świeci | świeci ciągle |
 | STARTUP 90 s | niski (Klipper startuje) | zatkany | wysoki | cewka OFF / NC zamknięte / LOUT ON | świeci | wolne miganie 1 Hz |
 | WORKING | **wysoki** | przewodzi | **niski** | cewka OFF / NC zamknięte / LOUT ON | **gaśnie** | wyłączona |
-| SHUTDOWN 20 s | **niski** (`M81`/`SET_PIN 0`) | zatkany | **wysoki** | cewka OFF / NC zamknięte / LOUT ON | świeci | szybkie miganie 5 Hz |
+| SHUTDOWN 20 s | **niski** (`M81`/`SET_PIN 0`) | zatkany | **wysoki** | cewka OFF / NC zamknięte / LOUT ON | wyłączona | szybkie miganie 5 Hz |
 | NO_KLIPPER (do 1 h) | niski / brak | zatkany | wysoki | cewka OFF / NC zamknięte / LOUT ON | świeci | 2 krótkie błyski + przerwa |
 | FAULT (zwarcie 5 V) | — | — | — | cewka ON / NC otwarte / LOUT OFF | świeci | szybkie miganie 10 Hz |
 

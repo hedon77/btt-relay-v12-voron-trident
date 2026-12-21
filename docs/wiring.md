@@ -42,8 +42,8 @@ LOUT modułu → L drukarki (wyjście za stykami przekaźnika)
 - Dioda sygnalizuje **brak połączenia z Klipperem**:
   - `P3.0 = 1` → brak sygnału pracy (`P3.2 = HIGH`) — czerwona świeci,
   - `P3.0 = 0` → Klipper podłączony / praca (`P3.2 = LOW` w `WORKING`) — gaśnie.
-- Świeci w stanach: `STANDBY`, `STARTUP`, `SHUTDOWN`, `NO_KLIPPER`, `FAULT`;
-  gaśnie w `WORKING`.
+- Świeci w stanach: `STANDBY`, `STARTUP`, `NO_KLIPPER`, `FAULT`;
+  gaśnie w `WORKING` i `SHUTDOWN` (Klipper był podłączony i zgłosił M81).
 
 ## Dioda statusu na P3.1
 

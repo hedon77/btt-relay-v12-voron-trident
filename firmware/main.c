@@ -83,7 +83,7 @@ static void enter_state(uint8_t s)
         break;
     case ST_SHUTDOWN:
         P5_5 = 0;
-        P3_0 = 1;   /* P3.2 = HIGH (M81) -> brak aktywnego sygnału pracy */
+        P3_0 = 0;   /* Klipper był podłączony (M81) -> czerwona OFF */
         P3_1 = 1;
         state_timer = T_SHUTDOWN;
         led_ctr = LED_FAST;

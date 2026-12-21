@@ -48,7 +48,7 @@ główny jest załączony).
 | `STANDBY` | 1 (cewka ON) | NC otwarte / OFF | świeci ciągle | **świeci** (brak Klippera) | Moduł zasilany, czekanie na przycisk |
 | `STARTUP` | 0 (cewka OFF) | NC zamknięte / ON | wolne miganie 1 Hz | **świeci** (czekanie na Klippera) | 90 s na start drukarki |
 | `WORKING` | 0 (cewka OFF) | NC zamknięte / ON | wyłączona | **wyłączona** (Klipper podłączony) | Drukarka zgłasza pracę przez P3.2 |
-| `SHUTDOWN` | 0 (cewka OFF) | NC zamknięte / ON | szybkie miganie 5 Hz | **świeci** (P3.2 = HIGH) | 20 s odliczania do wyłączenia |
+| `SHUTDOWN` | 0 (cewka OFF) | NC zamknięte / ON | szybkie miganie 5 Hz | **wyłączona** (M81) | 20 s odliczania do wyłączenia |
 | `NO_KLIPPER` | 0 (cewka OFF) | NC zamknięte / ON | 2 krótkie błyski + przerwa | **świeci** (brak Klippera) | Brak Klippera po 90 s; maks. 1 h |
 | `FAULT` | 1 (cewka ON) | NC otwarte / OFF | szybkie miganie 10 Hz | **świeci** (drukarka OFF) | Zwarcie 5 V wykryte przez U3 |
 
@@ -132,7 +132,7 @@ do `SHUTDOWN` — są one poprawne dla Manta. Szczegóły: `docs/manta-klipper.m
 | STANBY | niski / brak | zatkany | wysoki | cewka ON / LOUT OFF | świeci (brak Klippera) | świeci ciągle |
 | STARTUP 90 s | niski (start Klippera) | zatkany | wysoki | cewka OFF / LOUT ON | świeci (czekanie) | wolne miganie 1 Hz |
 | WORKING | wysoki | przewodzi | niski | cewka OFF / LOUT ON | **gaśnie** (podłączony) | wyłączona |
-| SHUTDOWN 20 s | niski (`M81`) | zatkany | wysoki | cewka OFF / LOUT ON | świeci | szybkie miganie 5 Hz |
+| SHUTDOWN 20 s | niski (`M81`) | zatkany | wysoki | cewka OFF / LOUT ON | wyłączona (M81) | szybkie miganie 5 Hz |
 | NO_KLIPPER (do 1 h) | niski / brak | zatkany | wysoki | cewka OFF / LOUT ON | świeci (brak Klippera) | 2 krótkie błyski + przerwa |
 | FAULT | — | — | — | cewka ON / LOUT OFF | świeci | szybkie miganie 10 Hz |
 
