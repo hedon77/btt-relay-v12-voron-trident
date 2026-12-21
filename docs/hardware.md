@@ -85,6 +85,16 @@ współdzielone z diodami LED.
 - `RST` — złącze `RST` i `+5V`; po zmianie na GPIO służy jako wejście przycisku.
 - `PS_DET`, `PS_ON_IN`, `UART`, `AC220V`.
 
+## Integracja z Manta M8P / Voron Trident
+
+- `P3.2` (pin 7) odczytuje `PS_ON_IN` przez `Q2` (NPN, odwraca).
+- Dla Manta M8P/M4P z Klipperem `PS_ON` jest aktywny wysoko
+  (`value: 1`, `shutdown_value: 0`, `pwm: False`), więc:
+  - `PS-ON = HIGH` → `Q2` przewodzi → `P3.2 = LOW` = praca drukarki,
+  - `PS-ON = LOW` → `Q2` zatkany → `P3.2 = HIGH` = żądanie wyłączenia.
+- Manta M8P: pin `PC3`; Manta M4P: pin `PD1`. Pełny opis:
+  `docs/manta-klipper.md`.
+
 ## Wykryte nieścisłości na schemacie
 
 - Oznaczenie **`C4`** występuje dwukrotnie: `C4 100n` w obwodzie resetu/RST

@@ -1,0 +1,107 @@
+# Integracja z Manta M8P i Voron Trident
+
+Dotyczy płyt BIGTREETECH Manta z Klipperem, w szczególności **Manta M8P**
+(Voron Trident). Dla Manta M4P pin `PS-ON` to zwykle `PD1`; dla M8P `PC3`.
+
+## Połączenie Manta ↔ Relay V1.2
+
+| Manta | Relay V1.2 | Opis |
+|---|---|---|
+| `PS-ON` (M8P: `PC3`) | `PS_ON_IN` – `S` | sygnał pracy/wyłączenia |
+| `GND` | `PS_ON_IN` – `G` | wspólna masa |
+
+`PS_ON_IN` trafia przez `R4 100` na bazę `Q2` (NPN), który odwraca sygnał.
+Dlatego poziom na `P3.2` jest przeciwny do poziomu na `PS-ON` Manty.
+
+## Konfiguracja Klippera
+
+```ini
+[output_pin ps_on_pin]
+pin: PC3
+value: 1
+shutdown_value: 0
+pwm: False
+```
+
+- `pwm: False` — wyjście cyfrowe, **bez impulsów/PWM**.
+- `value: 1` — po wczytaniu konfiguracji Klipper ustawia stały stan wysoki.
+- `shutdown_value: 0` — przy shutdown Klippera pin przechodzi w stan niski.
+
+Makra:
+
+```ini
+[gcode_macro M80]
+gcode:
+    SET_PIN PIN=ps_on_pin VALUE=1
+
+[gcode_macro M81]
+gcode:
+    SET_PIN PIN=ps_on_pin VALUE=0
+```
+
+W makrze końca druku (`PRINT_END`) dodaj `M81` po wyłączeniu grzałek
+i wentylatorów, np.:
+
+```gcode
+TURN_OFF_HEATERS
+M106 S0
+...
+M81
+```
+
+Uwaga: na Manta M8P `PC3` może współdzielić SPI2 (zależnie od wersji płyty).
+Jeśli używasz akcelerometru na SPI2, zamiast `PC3` można użyć wolnego pinu
+wentylatora (np. `PE5`) skonfigurowanego jako zwykłe wyjście cyfrowe
+(`pwm: False`, `value: 1`, `shutdown_value: 0`) i podłączyć go do
+`PS_ON_IN`. Nie używaj wtedy trybu PWM wentylatora.
+
+## Mapowanie stanów
+
+| Stan | Manta `PS-ON` | `Q2` | `P3.2` | Relay | LED `P3.0` |
+|---|---|---|---|---|---|
+| Brak 230 V | brak zasilania | — | — | OFF | wyłączona |
+| STANBY | niski / brak | zatkany | wysoki | OFF | świeci ciągle |
+| STARTUP 60 s | niski (Klipper startuje) | zatkany | wysoki | ON | wolne miganie 1 Hz |
+| WORKING | **wysoki** | przewodzi | **niski** | ON | wyłączona |
+| SHUTDOWN 20 s | **niski** (`M81`/`SET_PIN 0`) | zatkany | **wysoki** | ON | szybkie miganie 5 Hz |
+| FAULT (zwarcie 5 V) | — | — | — | OFF | szybkie miganie 10 Hz |
+
+Podsumowanie polaryzacji:
+
+- Manta `PS-ON = HIGH` → `Q2` przewodzi → `P3.2 = LOW` → **praca drukarki**.
+- Manta `PS-ON = LOW` → `Q2` zatkany → `P3.2 = HIGH` (przez `R2 4K7`) →
+  **żądanie wyłączenia**, start 20 s odliczania.
+
+W firmware `firmware/main.c` odpowiadają za to warunki `if (!P3_2)`
+(praca) oraz `if (P3_2)` (przejście do SHUTDOWN) — są zgodne z Manta.
+
+## Przebieg dla Voron Trident
+
+1. Włącznik główny ON → moduł w STANBY, dioda `P3.0` świeci ciągle.
+2. Przycisk Power (`P5.4`) → przekaźnik ON, Manta dostaje zasilanie, start 60 s.
+3. Klipper startuje i ustawia `PC3 = HIGH` → `P3.2 = LOW` → WORKING, dioda OFF.
+4. Koniec druku `M81` / `SET_PIN ... VALUE=0` → `P3.2 = HIGH` → 20 s
+   szybkiego migania; po 20 s przekaźnik OFF, powrót do STANBY.
+
+## Czas startu i Klipper
+
+- Standardowy start w firmware to 60 s (`T_STARTUP = 6000u`).
+- Jeśli Manta z CB1/CM4 startuje dłużej niż 60 s, zwiększ stałą w
+  `firmware/main.c`, np. `9000u` (90 s) lub `12000u` (120 s).
+- Można też ustawić `PC3` wysoko już w firmware MCU Manty (opcja
+  „GPIO pins to set at micro-controller startup”), ale tylko jeśli nie
+  koliduje to z używanym SPI2.
+
+## Zasilanie 230 V w Voron Trident
+
+```text
+230 V → włącznik główny → L i N
+L → LIN modułu (i styk wspólny przekaźnika)
+N → N modułu i N zasilacza/urządzeń
+LOUT → zasilanie 24 V PSU (i ewentualnie strona pierwotna SSR stołu)
+```
+
+- Grzałka stołu musi być przełączana przez **SSR**, nie przez styki małego
+  przekaźnika `REL1`.
+- Styki `SRD-05VDC-SL-C` mają nominalnie 10 A / 250 VAC; nie przekraczaj
+  dopuszczalnego prądu i zachowaj ostrożność przy 230 V.

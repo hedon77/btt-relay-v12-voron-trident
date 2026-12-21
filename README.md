@@ -11,6 +11,7 @@ BIGTREETECH Relay V1.2 opartego o mikrokontroler STC15W201S.
 - `docs/wiring.md` — sposób podłączenia 230 V, przycisku i diody.
 - `docs/state-machine.md` — docelowa logika pracy i dioda statusu.
 - `docs/isp.md` — programowanie mikrokontrolera przez UART/ISP.
+- `docs/manta-klipper.md` — konfiguracja Manta M8P, Klipper i Voron Trident.
 
 ## Cel modyfikacji
 
@@ -38,7 +39,7 @@ make -C firmware
 ```
 
 Wynik: `firmware/build/firmware.ihx` oraz `firmware/build/firmware.bin`
-(502 bajty kodu — mieści się w 1 KB Flash STC15W201S).
+(504 bajty kodu — mieści się w 1 KB Flash STC15W201S).
 
 Wymagane ustawienie zegara: **11.0592 MHz** (wewnętrzny RC), a pin 1 jako
 `P5.4/I/O` (nie `RST`). Szczegóły w `docs/isp.md`.

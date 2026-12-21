@@ -71,9 +71,28 @@
 
 ## Polaryzacja P3.2
 
-`Q2` jest tranzystorem NPN i odwraca `PS_ON_IN`. Poziom uznawany za „praca
-drukarki” trzeba potwierdzić pomiarem na pinie 7 U2; w firmware wydzielić
-parametr/stałą `PRINTER_ON_LEVEL`.
+`Q2` jest tranzystorem NPN i odwraca `PS_ON_IN`. Dla płyty Manta M8P/M4P
+z Klipperem (`PS-ON`: `value: 1`, `shutdown_value: 0`, `pwm: False`):
+
+- `PS-ON = HIGH` → `Q2` przewodzi → `P3.2 = LOW` = **praca drukarki**,
+- `PS-ON = LOW` → `Q2` zatkany → `P3.2 = HIGH` = **żądanie wyłączenia**.
+
+Firmware używa warunków `if (!P3_2)` dla pracy i `if (P3_2)` dla przejścia
+do `SHUTDOWN` — są one poprawne dla Manta. Szczegóły: `docs/manta-klipper.md`.
+
+## Stany a Manta M8P / Voron Trident
+
+| Stan | Manta `PS-ON` | `Q2` | `P3.2` | Relay | LED `P3.0` |
+|---|---|---|---|---|---|
+| Brak 230 V | brak zasilania | — | — | OFF | wyłączona |
+| STANBY | niski / brak | zatkany | wysoki | OFF | świeci ciągle |
+| STARTUP 60 s | niski (start Klippera) | zatkany | wysoki | ON | wolne miganie 1 Hz |
+| WORKING | wysoki | przewodzi | niski | ON | wyłączona |
+| SHUTDOWN 20 s | niski (`M81`) | zatkany | wysoki | ON | szybkie miganie 5 Hz |
+| FAULT | — | — | — | OFF | szybkie miganie 10 Hz |
+
+Uwaga: `PS-ON` z Manty jest stałym poziomem logicznym, nie impulsami.
+Nie ustawiaj `pwm: True` na pinie używanym jako `PS-ON`.
 
 ## Uwagi
 

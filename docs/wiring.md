@@ -57,3 +57,12 @@ LOUT modułu → L drukarki (wyjście za stykami przekaźnika)
 Złącze 4-pin: `GND`, `TxD`, `RxD`, `+5V`. Do programowania używaj konwertera
 USB-UART z poziomami **5 V TTL** i zimnego startu (power-cycle po kliknięciu
 „Download/Program” w STC-ISP).
+
+## Integracja z Manta M8P / Voron Trident
+
+- Manta M8P: `PS-ON` = `PC3`; Manta M4P: `PS-ON` = `PD1`.
+- `PS-ON` Manty łączysz z `PS_ON_IN` modułu: `G` → `GND`, `S` → `PS-ON`.
+- Sygnał `PS-ON` jest stałym poziomem: HIGH = praca, LOW = żądanie wyłączenia.
+- `Q2` odwraca sygnał: `PS-ON = HIGH` → `P3.2 = LOW` = praca drukarki.
+- W Klipperze ustaw `pwm: False`, `value: 1`, `shutdown_value: 0`.
+- Pełny opis, makra `M80`/`M81` i uwagi o SPI2: `docs/manta-klipper.md`.
