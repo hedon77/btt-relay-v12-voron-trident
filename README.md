@@ -19,7 +19,8 @@ BIGTREETECH Relay V1.2 opartego o mikrokontroler STC15W201S.
 
 - `P5.4` (pin 1) pełni rolę wejścia przycisku Power (aktywny wysoki).
 - `P3.0/RxD` (pin 5) steruje diodą statusu (aktywna wysoka).
-- `P5.5` (pin 3) steruje przekaźnikiem.
+- `P5.5` (pin 3) steruje cewką przekaźnika; styki NC są otwarte przy
+  `P5.5 = 1` (drukarka OFF), a zamknięte przy `P5.5 = 0` (drukarka ON).
 - `P3.2` (pin 7) odczytuje sygnał pracy/wyłączenia z drukarki (`PS_ON_IN`).
 - `P3.3` (pin 8) odczytuje stan zwarcia 5 V z komparatora `U3`.
 

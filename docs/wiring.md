@@ -15,6 +15,9 @@ LOUT modułu → L drukarki (wyjście za stykami przekaźnika)
 - `U1` jest podłączony do `LIN` i `N`, więc po załączeniu włącznika głównego
   moduł zawsze ma +5 V.
 - Przekaźnik `REL1` odcina tylko `LOUT`, czyli zasilanie drukarki.
+- Wykorzystane są styki **NC**: `LOUT` jest zasilany, gdy cewka przekaźnika
+  jest wyłączona (`P5.5 = 0`), a odcięty, gdy cewka jest załączona
+  (`P5.5 = 1`). W STANBY cewka jest załączona.
 - Brak 230 V (włącznik główny OFF) = brak +5 V = dioda wyłączona.
 
 ## Przycisk Power na P5.4

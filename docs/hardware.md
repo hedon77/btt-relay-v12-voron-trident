@@ -32,11 +32,15 @@ oraz `docs/STC15W201S_Features.pdf`.
 
 ## Przekaźnik i sterowanie
 
-- `REL1 SRD-05VDC-SL-C` — cewka 5 V; styki przełączają `LIN` na `LOUT`.
+- `REL1 SRD-05VDC-SL-C` — cewka 5 V; wykorzystane są **styki NC**:
+  `LOUT` jest połączony z `LIN`, gdy cewka jest wyłączona (NC zamknięte),
+  a odłączony, gdy cewka jest załączona (NC otwarte).
 - `Q1 S8050 (J3Y)` — NPN, emiter do GND, kolektor steruje cewką przekaźnika.
 - `R3 100` — rezystor szeregowy bazy `Q1` (z `P5.5`).
 - `R2 4K7` — ściąganie bazy `Q1` do GND.
 - `D3` — dioda zwrotna na cewce przekaźnika (brak typu na schemacie).
+- Logika: `P5.5 = 1` → `Q1` przewodzi → cewka ON → NC otwarte → drukarka OFF;
+  `P5.5 = 0` → cewka OFF → NC zamknięte → drukarka ON.
 
 ## Tor wejściowy PS_ON_IN i PS_DET
 

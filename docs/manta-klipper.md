@@ -57,14 +57,14 @@ wentylatora (np. `PE5`) skonfigurowanego jako zwykłe wyjście cyfrowe
 
 ## Mapowanie stanów
 
-| Stan | Manta `PS-ON` | `Q2` | `P3.2` | Relay | LED `P3.0` |
+| Stan | Manta `PS-ON` | `Q2` | `P3.2` | Cewka P5.5 / styki NC & LOUT | LED `P3.0` |
 |---|---|---|---|---|---|
-| Brak 230 V | brak zasilania | — | — | OFF | wyłączona |
-| STANBY | niski / brak | zatkany | wysoki | OFF | świeci ciągle |
-| STARTUP 60 s | niski (Klipper startuje) | zatkany | wysoki | ON | wolne miganie 1 Hz |
-| WORKING | **wysoki** | przewodzi | **niski** | ON | wyłączona |
-| SHUTDOWN 20 s | **niski** (`M81`/`SET_PIN 0`) | zatkany | **wysoki** | ON | szybkie miganie 5 Hz |
-| FAULT (zwarcie 5 V) | — | — | — | OFF | szybkie miganie 10 Hz |
+| Brak 230 V | brak zasilania | — | — | — | wyłączona |
+| STANBY | niski / brak | zatkany | wysoki | cewka ON / NC otwarte / LOUT OFF | świeci ciągle |
+| STARTUP 60 s | niski (Klipper startuje) | zatkany | wysoki | cewka OFF / NC zamknięte / LOUT ON | wolne miganie 1 Hz |
+| WORKING | **wysoki** | przewodzi | **niski** | cewka OFF / NC zamknięte / LOUT ON | wyłączona |
+| SHUTDOWN 20 s | **niski** (`M81`/`SET_PIN 0`) | zatkany | **wysoki** | cewka OFF / NC zamknięte / LOUT ON | szybkie miganie 5 Hz |
+| FAULT (zwarcie 5 V) | — | — | — | cewka ON / NC otwarte / LOUT OFF | szybkie miganie 10 Hz |
 
 Podsumowanie polaryzacji:
 
@@ -77,14 +77,16 @@ W firmware `firmware/main.c` odpowiadają za to warunki `if (!P3_2)`
 
 ## Przebieg dla Voron Trident
 
-1. Włącznik główny ON → moduł w STANBY, dioda `P3.0` świeci ciągle.
-2. Przycisk Power (`P5.4`) → przekaźnik ON, Manta dostaje zasilanie, start 60 s.
+1. Włącznik główny ON → moduł w STANBY (cewka załączona, NC otwarte),
+   dioda `P3.0` świeci ciągle.
+2. Przycisk Power (`P5.4`) → cewka wyłączona, NC zamyka LOUT, Manta dostaje
+   zasilanie, start 60 s.
 3. Klipper startuje i ustawia `PC3 = HIGH` → `P3.2 = LOW` → WORKING, dioda OFF.
 4. Koniec druku `M81` / `SET_PIN ... VALUE=0` → `P3.2 = HIGH` → 20 s
-   szybkiego migania; po 20 s przekaźnik OFF, powrót do STANBY.
+   szybkiego migania; po 20 s cewka ON (NC otwarte, LOUT OFF), powrót do STANBY.
 5. Ręczne wyłączenie awaryjne: przytrzymanie przycisku na module przez 5 s
-   w stanie STARTUP/WORKING/SHUTDOWN → natychmiastowy przekaźnik OFF
-   i powrót do STANBY.
+   w stanie STARTUP/WORKING/SHUTDOWN → natychmiast cewka ON (NC otwarte,
+   LOUT OFF) i powrót do STANBY.
 
 ## Czas startu i Klipper
 

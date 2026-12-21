@@ -6,7 +6,8 @@
  * Piny:
  *   P5.4 / pin 1  - przycisk Power (aktywny wysoki, P5.4 jako I/O)
  *   P3.0 / pin 5  - dioda statusu (aktywna wysoka)
- *   P5.5 / pin 3  - przekaźnik (aktywny wysoki)
+ *   P5.5 / pin 3  - cewka przekaźnika (aktywny wysoki = cewka załączona,
+ *                   styki NC otwarte = drukarka OFF; niski = NC zamknięte = drukarka ON)
  *   P3.2 / pin 7  - sygnał pracy drukarki przez Q2 (niski = praca)
  *   P3.3 / pin 8  - zwarcie 5 V z komparatora U3 (niski = awaria)
  *   P3.1 / pin 6  - nieużywany (utrzymywany nisko)
@@ -56,12 +57,12 @@ static void enter_state(uint8_t s)
     btn_hold = 0;
     switch (s) {
     case ST_STANDBY:
-        P5_5 = 0;
+        P5_5 = 1;   /* cewka ON -> NC otwarte -> drukarka OFF */
         P3_0 = 1;
         btn_ctr = 0;
         break;
     case ST_STARTUP:
-        P5_5 = 1;
+        P5_5 = 0;   /* cewka OFF -> NC zamknięte -> drukarka ON */
         P3_0 = 1;
         state_timer = T_STARTUP;
         blank_ctr = T_BLANK;
@@ -69,17 +70,17 @@ static void enter_state(uint8_t s)
         btn_ctr = 0;
         break;
     case ST_WORKING:
-        P5_5 = 1;
+        P5_5 = 0;
         P3_0 = 0;
         break;
     case ST_SHUTDOWN:
-        P5_5 = 1;
+        P5_5 = 0;
         P3_0 = 1;
         state_timer = T_SHUTDOWN;
         led_ctr = LED_FAST;
         break;
     default: /* ST_FAULT */
-        P5_5 = 0;
+        P5_5 = 1;   /* cewka ON -> NC otwarte -> drukarka OFF */
         P3_0 = 1;
         led_ctr = LED_FAULT;
         break;
@@ -179,7 +180,7 @@ void main(void)
     P3_2 = 1;
     P3_3 = 1;
     P5_4 = 1;
-    P5_5 = 0;
+    P5_5 = 1;      /* cewka załączona -> NC otwarte -> drukarka OFF */
     P3M1 = 0x0C;   /* P3.3, P3.2 - wejścia wysokiej impedancji */
     P3M0 = 0x03;   /* P3.1, P3.0 - wyjścia push-pull */
     P5M1 = 0x10;   /* P5.4 - wejście wysokiej impedancji */
