@@ -87,6 +87,9 @@ kompilować firmware. Pliki `firmware/build/...` są tylko dla budowania ze źr�
 - `-o reset_pin_enabled=0` — pin 1 jako **P5.4/I/O** (nie `RST`),
 - `-P stc15` — protokół STC15 (można też użyć `-P auto`).
 
+`stcgal` sam wykrywa model MCU. Na testowanej płytce zgłosił **STC15W204S**
+(4 KB Flash) zamiast STC15W201S ze schematu — oba są zgodne z tym firmware.
+
 3. Gdy `stcgal` oczekuje na połączenie, wykonaj **zimny start**:
    odłącz zasilanie modułu i podłącz je ponownie.
 

@@ -41,7 +41,10 @@ z GitHuba lub z zakładki **Releases**. STC-ISP przyjmuje plik Intel HEX
 
 1. Uruchom **STC-ISP** jako administrator (prawy klik → „Uruchom jako
    administrator”).
-2. W polu **MCU Type / Device** wybierz **STC15W201S** (obudowa SOP-8).
+2. W polu **MCU Type / Device** wybierz **STC15W201S** (obudowa SOP-8) —
+   zgodnie ze schematem. Jeśli płytka ma **STC15W204S** (4 KB Flash, jak na
+   testowanym egzemplarzu), wybierz **STC15W204S**. Oba modele są zgodne
+   z tym firmware.
 3. W polu **COM Port** wybierz port konwertera (np. `COM3`; sprawdź w
    Menedżerze urządzeń → Porty (COM i LPT)).
 4. Ustaw minimalną i maksymalną prędkość transmisji (np. 2400 / 115200).

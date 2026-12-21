@@ -95,6 +95,23 @@ współdzielone z diodami LED.
 - Manta M8P: pin `PC3`; Manta M4P: pin `PD1`. Pełny opis:
   `docs/manta-klipper.md`.
 
+## Wykryty egzemplarz MCU
+
+Schemat ideowy podaje `STC15W201S`, ale podczas programowania `stcgal`
+wykrył na testowanej płytce:
+
+- **STC15W204S** (magic `F514`),
+- Flash: **4 KB**, EEPROM: **1 KB**,
+- BSL: **7.2.5T**,
+- wewnętrzny RC ~11.0592 MHz (zmierzony ~11.045 MHz, odchyłka ~0.1%),
+- opcje po wgraniu: `reset_pin_enabled=False` (pin 1 jako P5.4/I/O),
+  `clock_source=internal`, `watchdog_por_enabled=False`,
+  `low_voltage_reset=True`.
+
+STC15W204S jest zgodny programowo z STC15W201S; firmware 556 B mieści się
+w obu wersjach. W STC-ISP przy ręcznym wyborze warto wybrać model zgodny
+z rzeczywistym chipem (`STC15W204S`), a `stcgal` wykrywa go automatycznie.
+
 ## Wykryte nieścisłości na schemacie
 
 - Oznaczenie **`C4`** występuje dwukrotnie: `C4 100n` w obwodzie resetu/RST

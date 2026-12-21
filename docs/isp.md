@@ -20,7 +20,9 @@
 
 ## Ustawienia STC-ISP
 
-- Wybrać mikrokontroler **STC15W201S** (SOP-8).
+- Wybrać mikrokontroler **STC15W201S** (SOP-8) zgodnie ze schematem albo
+  **STC15W204S**, jeśli na płytce wykryto właśnie ten model (testowana płytka
+  miała STC15W204S, 4 KB Flash). `stcgal` wykrywa model automatycznie.
 - Częstotliwość wewnętrzna wg firmware (np. 11,0592 MHz dla UART lub inna
   zgodna z kodem).
 - **P5.4/RST**: wybrać pin 1 jako **P5.4 / I/O** (nie `RST`).

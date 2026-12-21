@@ -55,7 +55,15 @@ make -C firmware
 ```
 
 Wynik: `firmware/build/firmware.ihx` oraz `firmware/build/firmware.bin`
-(556 bajtów kodu — mieści się w 1 KB Flash STC15W201S).
+(556 bajtów kodu — mieści się zarówno w 1 KB Flash STC15W201S, jak i w
+wykrytym na testowanej płytce STC15W204S z 4 KB Flash).
 
 Wymagane ustawienie zegara: **11.0592 MHz** (wewnętrzny RC), a pin 1 jako
 `P5.4/I/O` (nie `RST`). Szczegóły w `docs/isp.md`.
+
+### Wykryty mikrokontroler na testowanej płytce
+
+Podczas programowania `stcgal` wykrył **STC15W204S** (magic `F514`,
+4 KB Flash, 1 KB EEPROM, BSL 7.2.5T) zamiast STC15W201S ze schematu.
+Jest to wersja z tej samej rodziny STC15W20xS — firmware działa poprawnie.
+Po wgraniu ustawiono `reset_pin_enabled=False` (P5.4 jako I/O).
