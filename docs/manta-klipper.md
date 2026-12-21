@@ -82,6 +82,9 @@ W firmware `firmware/main.c` odpowiadają za to warunki `if (!P3_2)`
 3. Klipper startuje i ustawia `PC3 = HIGH` → `P3.2 = LOW` → WORKING, dioda OFF.
 4. Koniec druku `M81` / `SET_PIN ... VALUE=0` → `P3.2 = HIGH` → 20 s
    szybkiego migania; po 20 s przekaźnik OFF, powrót do STANBY.
+5. Ręczne wyłączenie awaryjne: przytrzymanie przycisku na module przez 5 s
+   w stanie STARTUP/WORKING/SHUTDOWN → natychmiastowy przekaźnik OFF
+   i powrót do STANBY.
 
 ## Czas startu i Klipper
 

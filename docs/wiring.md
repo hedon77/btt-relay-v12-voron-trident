@@ -27,6 +27,8 @@ LOUT modułu → L drukarki (wyjście za stykami przekaźnika)
   dodatkowy debounce 20–50 ms.
 - Przycisk **nie resetuje sprzętowo** MCU — pin 1 musi być ustawiony w STC-ISP
   jako `P5.4/I/O`, a firmware obsługuje naciśnięcie programowo.
+- Krótkie naciśnięcie w STANBY załącza przekaźnik; przytrzymanie przycisku
+  przez **5 s** w trakcie pracy wymusza natychmiastowe wyłączenie do STANBY.
 - Opcjonalnie szeregowo z przyciskiem można dodać 100–330 Ω i ochronę ESD
   przy dłuższym przewodzie.
 

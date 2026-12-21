@@ -4,7 +4,7 @@
 
 | Pin | Kierunek | Funkcja |
 |---|---|---|
-| P5.4 (1) | wejście | Przycisk Power, aktywny wysoki, debounce 20–50 ms |
+| P5.4 (1) | wejście | Przycisk Power, aktywny wysoki; krótkie naciśnięcie w STANDBY, przytrzymanie ≥5 s wymusza OFF |
 | P3.0 (5) | wyjście push-pull | Dioda statusu, aktywna wysoka |
 | P5.5 (3) | wyjście | Przekaźnik: 1 = przekaźnik załączony |
 | P3.2 (7) | wejście | Sygnał pracy/wyłączenia z drukarki przez `Q2` |
@@ -16,6 +16,7 @@
 - Tick timera: 10 ms (Timer0 lub Timer2, przerwanie).
 - Start: 60 s = 6000 ticków.
 - Odliczanie wyłączenia: 20 s = 2000 ticków.
+- Wymuszone wyłączenie przyciskiem: przytrzymanie **5 s** = 500 ticków.
 - Blanking detekcji zwarcia po załączeniu przekaźnika: 500 ms.
 - Miganie powolne: 1 Hz (500 ms on / 500 ms off).
 - Miganie szybkie: 5 Hz (100 ms on / 100 ms off).
@@ -40,7 +41,15 @@
 
 ### STANDBY
 - `P3.3` ignorowane (przy wyłączonym przekaźniku 5 V z drukarki nie występuje).
-- Naciśnięcie przycisku P5.4 → `STARTUP`: przekaźnik ON, start licznika 60 s.
+- Krótkie naciśnięcie przycisku P5.4 → `STARTUP`: przekaźnik ON, start licznika 60 s.
+
+### Przytrzymanie przycisku 5 s (dowolny stan aktywny)
+- `STARTUP`, `WORKING`, `SHUTDOWN`: nieprzerwane przytrzymanie P5.4 przez
+  5 s (500 ticków) → natychmiastowe wyłączenie przekaźnika (`P5.5 = 0`),
+  anulowanie odliczania i powrót do `STANDBY` (dioda świeci ciągle).
+- Puszczenie przycisku przed 5 s zeruje licznik przytrzymania.
+- W stanach aktywnych krótkie naciśnięcie jest ignorowane.
+- W `FAULT` przycisk jest ignorowany (wyjście przez power-cycle).
 
 ### STARTUP
 - LED wolno miga.

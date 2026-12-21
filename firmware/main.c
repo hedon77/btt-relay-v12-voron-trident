@@ -34,6 +34,7 @@ __sbit __at (0xCD) P5_5;
 #define LED_FAST      10u   /* 100 ms */
 #define LED_FAULT      5u   /* 50 ms -> 10 Hz */
 #define BTN_DEBOUNCE   3u   /* 30 ms */
+#define BTN_POWEROFF 500u   /* 5 s przytrzymania */
 
 #define ST_STANDBY  0u
 #define ST_STARTUP  1u
@@ -47,10 +48,12 @@ static uint16_t state_timer;
 static uint8_t led_ctr;
 static uint8_t blank_ctr;
 static uint8_t btn_ctr;
+static uint16_t btn_hold;
 
 static void enter_state(uint8_t s)
 {
     state = s;
+    btn_hold = 0;
     switch (s) {
     case ST_STANDBY:
         P5_5 = 0;
@@ -85,6 +88,18 @@ static void enter_state(uint8_t s)
 
 static void on_tick(void)
 {
+    /* Przytrzymanie P5.4 przez 5 s w stanie aktywnym = wymuszone wyłączenie */
+    if (state >= ST_STARTUP && state <= ST_SHUTDOWN) {
+        if (P5_4) {
+            if (++btn_hold >= BTN_POWEROFF) {
+                enter_state(ST_STANDBY);
+                return;
+            }
+        } else {
+            btn_hold = 0;
+        }
+    }
+
     switch (state) {
     case ST_STANDBY:
         if (P5_4) {
