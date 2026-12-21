@@ -72,11 +72,12 @@ i miganie będą przesunięte.
 
 ```bash
 python3 -m pip install --user --break-system-packages stcgal
-stcgal -P stc15 -p /dev/ttyUSB0 -t 11059 -o reset_pin_enabled=0 \
+stcgal -P stc15 -p /dev/ttyUSB0 -b 19200 -t 11059 -o reset_pin_enabled=0 \
     firmware/prebuilt/firmware.ihx
 ```
 
-Dla wersji ze źródeł użyj `firmware/build/firmware.ihx`.
+Dla wersji ze źródeł użyj `firmware/build/firmware.ihx`. Przy problemach z
+transmisją 115200 (`Protocol error: incorrect frame start`) użyj `-b 19200`.
 
 Po uruchomieniu `stcgal` wykonaj **zimny start** modułu (odłącz i podłącz
 zasilanie). Parametr `reset_pin_enabled=0` ustawia pin 1 jako `P5.4/I/O`.

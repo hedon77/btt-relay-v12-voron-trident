@@ -76,12 +76,14 @@ dmesg | tail -20
 2. Uruchom programowanie:
 
 ```bash
-stcgal -P stc15 -p /dev/ttyUSB0 -t 11059 -o reset_pin_enabled=0 \
+stcgal -P stc15 -p /dev/ttyUSB0 -b 19200 -t 11059 -o reset_pin_enabled=0 \
     firmware/prebuilt/firmware.ihx
 ```
 
 Gotowy plik `firmware/prebuilt/firmware.ihx` jest w repozytorium — nie trzeba
 kompilować firmware. Pliki `firmware/build/...` są tylko dla budowania ze źródeł.
+Zalecane `-b 19200`: przy diodzie statusu obciążającej `P3.1/TxD` transmisja
+115200 baud może kończyć się błędem `Protocol error: incorrect frame start`.
 
 - `-t 11059` — wewnętrzny RC 11.0592 MHz (w kHz),
 - `-o reset_pin_enabled=0` — pin 1 jako **P5.4/I/O** (nie `RST`),
