@@ -1,0 +1,59 @@
+# Podłączenie modułu
+
+## 230 V AC
+
+Moduł ma być zasilany z linii **przed przekaźnikiem**, tak aby jego elektronika
+działała również w stanie STANBY (przekaźnik wyłączony):
+
+```text
+230 V AC → włącznik główny → L i N
+L → LIN modułu (oraz styk wspólny przekaźnika)
+N → N modułu oraz N drukarki
+LOUT modułu → L drukarki (wyjście za stykami przekaźnika)
+```
+
+- `U1` jest podłączony do `LIN` i `N`, więc po załączeniu włącznika głównego
+  moduł zawsze ma +5 V.
+- Przekaźnik `REL1` odcina tylko `LOUT`, czyli zasilanie drukarki.
+- Brak 230 V (włącznik główny OFF) = brak +5 V = dioda wyłączona.
+
+## Przycisk Power na P5.4
+
+- Przycisk zwierny między `P5.4` (pin 1 U2) a `+5V`.
+- Można wykorzystać istniejące złącze `RST`/`+5V`: pin `RST` to `P5.4`,
+  drugi pin to `+5V`.
+- `R1 10K` do GND ściąga wejście w spoczynku.
+- `C4 100n` między `P5.4` a `+5V` może pozostać jako filtr; firmware wykonuje
+  dodatkowy debounce 20–50 ms.
+- Przycisk **nie resetuje sprzętowo** MCU — pin 1 musi być ustawiony w STC-ISP
+  jako `P5.4/I/O`, a firmware obsługuje naciśnięcie programowo.
+- Opcjonalnie szeregowo z przyciskiem można dodać 100–330 Ω i ochronę ESD
+  przy dłuższym przewodzie.
+
+## Dioda statusu na P3.0
+
+- `P3.0` → rezystor `1K` → anoda diody LED → katoda do GND.
+- Stan aktywny wysoki: `P3.0 = 1` zapala diodę.
+- W schemacie istnieje już `R9 1K` + dioda `OFF` podłączone do `P3.0` — można
+  je wykorzystać jako diodę statusu.
+- P3.0 skonfigurować jako wyjście push-pull.
+- `P3.1/TxD` i dioda `ON` (`R10 1K`) pozostają nieużywane; firmware powinien
+  utrzymywać P3.1 w stanie niskim lub wysokiej impedancji.
+- P3.0 jest wspólny z RxD/ISP: podczas programowania dioda może migać. Przy
+  długim kablu do panelu warto odłączać panel na czas ISP.
+
+## Zworka SC_EN
+
+- Założona — detekcja zwarcia 5 V aktywna (`P3.3` sterowany przez `U3`).
+- Zdjęta — `R11 10K` podciąga `P3.3` do +5 V; wykrywanie zwarcia wyłączone.
+
+## Złącze SC_DET
+
+- `5V_IN` — 5 V z płyty głównej drukarki (do komparatora `U3`).
+- `GND` — wspólna masa.
+
+## UART / ISP
+
+Złącze 4-pin: `GND`, `TxD`, `RxD`, `+5V`. Do programowania używaj konwertera
+USB-UART z poziomami **5 V TTL** i zimnego startu (power-cycle po kliknięciu
+„Download/Program” w STC-ISP).

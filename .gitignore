@@ -1,0 +1,17 @@
+# Pliki tymczasowe i buildy
+*.o
+*.obj
+*.lst
+*.map
+*.hex.tmp
+build/
+output/
+*.log
+
+# Edytory / systemy
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
