@@ -57,15 +57,15 @@ wentylatora (np. `PE5`) skonfigurowanego jako zwykłe wyjście cyfrowe
 
 ## Mapowanie stanów
 
-| Stan | Manta `PS-ON` | `Q2` | `P3.2` | Cewka P5.5 / styki NC & LOUT | LED `P3.1` |
-|---|---|---|---|---|---|
-| Brak 230 V | brak zasilania | — | — | — | wyłączona |
-| STANBY | niski / brak | zatkany | wysoki | cewka ON / NC otwarte / LOUT OFF | świeci ciągle |
-| STARTUP 90 s | niski (Klipper startuje) | zatkany | wysoki | cewka OFF / NC zamknięte / LOUT ON | wolne miganie 1 Hz |
-| WORKING | **wysoki** | przewodzi | **niski** | cewka OFF / NC zamknięte / LOUT ON | wyłączona |
-| SHUTDOWN 20 s | **niski** (`M81`/`SET_PIN 0`) | zatkany | **wysoki** | cewka OFF / NC zamknięte / LOUT ON | szybkie miganie 5 Hz |
-| NO_KLIPPER (do 1 h) | niski / brak | zatkany | wysoki | cewka OFF / NC zamknięte / LOUT ON | 2 krótkie błyski + przerwa |
-| FAULT (zwarcie 5 V) | — | — | — | cewka ON / NC otwarte / LOUT OFF | szybkie miganie 10 Hz |
+| Stan | Manta `PS-ON` | `Q2` | `P3.2` | Cewka P5.5 / styki NC & LOUT | LED `P3.0` czerwona (Klipper) | LED `P3.1` status |
+|---|---|---|---|---|---|---|
+| Brak 230 V | brak zasilania | — | — | — | wyłączona | wyłączona |
+| STANBY | niski / brak | zatkany | wysoki | cewka ON / NC otwarte / LOUT OFF | świeci | świeci ciągle |
+| STARTUP 90 s | niski (Klipper startuje) | zatkany | wysoki | cewka OFF / NC zamknięte / LOUT ON | świeci | wolne miganie 1 Hz |
+| WORKING | **wysoki** | przewodzi | **niski** | cewka OFF / NC zamknięte / LOUT ON | **gaśnie** | wyłączona |
+| SHUTDOWN 20 s | **niski** (`M81`/`SET_PIN 0`) | zatkany | **wysoki** | cewka OFF / NC zamknięte / LOUT ON | świeci | szybkie miganie 5 Hz |
+| NO_KLIPPER (do 1 h) | niski / brak | zatkany | wysoki | cewka OFF / NC zamknięte / LOUT ON | świeci | 2 krótkie błyski + przerwa |
+| FAULT (zwarcie 5 V) | — | — | — | cewka ON / NC otwarte / LOUT OFF | świeci | szybkie miganie 10 Hz |
 
 Podsumowanie polaryzacji:
 
@@ -79,7 +79,8 @@ W firmware `firmware/main.c` odpowiadają za to warunki `if (!P3_2)`
 ## Przebieg dla Voron Trident
 
 1. Włącznik główny ON → moduł w STANBY (cewka załączona, NC otwarte),
-   dioda `P3.1` świeci ciągle.
+   dioda `P3.1` świeci ciągle, a czerwona dioda `P3.0` sygnalizuje brak
+   połączenia z Klipperem (świeci).
 2. Przycisk Power (`P5.4`) → cewka wyłączona, NC zamyka LOUT, Manta dostaje
    zasilanie, start 90 s.
 3. Klipper startuje i ustawia `PC3 = HIGH` → `P3.2 = LOW` → WORKING, dioda OFF.

@@ -35,6 +35,16 @@ LOUT modułu → L drukarki (wyjście za stykami przekaźnika)
 - Opcjonalnie szeregowo z przyciskiem można dodać 100–330 Ω i ochronę ESD
   przy dłuższym przewodzie.
 
+## Dioda Klippera na P3.0 (czerwona)
+
+- `P3.0/RxD` → `R9 1K` → dioda `OFF` (czerwona) → GND.
+- Stan aktywny wysoki: `P3.0 = 1` zapala czerwoną diodę.
+- Dioda sygnalizuje **brak połączenia z Klipperem**:
+  - `P3.0 = 1` → brak sygnału pracy (`P3.2 = HIGH`) — czerwona świeci,
+  - `P3.0 = 0` → Klipper podłączony / praca (`P3.2 = LOW` w `WORKING`) — gaśnie.
+- Świeci w stanach: `STANDBY`, `STARTUP`, `SHUTDOWN`, `NO_KLIPPER`, `FAULT`;
+  gaśnie w `WORKING`.
+
 ## Dioda statusu na P3.1
 
 - `P3.1/TxD` → rezystor `1K` → anoda diody LED → katoda do GND.
@@ -44,8 +54,9 @@ LOUT modułu → L drukarki (wyjście za stykami przekaźnika)
 - W schemacie istnieje już `R10 1K` + dioda `ON` podłączone do `P3.1` — można
   je wykorzystać jako diodę statusu.
 - P3.1 skonfigurować jako wyjście push-pull.
-- `P3.0/RxD` i dioda `OFF` (`R9 1K`) pozostają nieużywane; firmware utrzymuje
-  P3.0 w stanie niskim, żeby dioda `OFF` nie świeciła.
+- `P3.0/RxD` i dioda `OFF` (czerwona, `R9 1K`) sygnalizują brak połączenia
+  z Klipperem: świeci, dopóki nie ma sygnału pracy z Klippera, gaśnie
+  w `WORKING`.
 - P3.1 jest wspólny z TxD/ISP: podczas programowania dioda może migać. Przy
   długim kablu do panelu warto odłączać panel na czas ISP.
 

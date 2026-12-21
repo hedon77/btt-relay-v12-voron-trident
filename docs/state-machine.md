@@ -9,7 +9,7 @@
 | P5.5 (3) | wyjście | Cewka przekaźnika: 1 = cewka załączona = styki NC otwarte = drukarka OFF; 0 = cewka OFF = NC zamknięte = drukarka ON |
 | P3.2 (7) | wejście | Sygnał pracy/wyłączenia z drukarki przez `Q2`, niski = praca |
 | P3.3 (8) | wejście | Zwarcie 5 V z komparatora `U3`, aktywne niskie |
-| P3.0 (5) | wyjście push-pull | Nieużywany, utrzymywany nisko (dioda OFF wyłączona) |
+| P3.0 (5) | wyjście push-pull | Dioda Klippera (czerwona): 1 = brak sygnału pracy z Klippera, 0 = Klipper podłączony (`WORKING`) |
 
 ## Przekaźnik — wykorzystane styki NC
 
@@ -42,15 +42,15 @@ główny jest załączony).
 
 ## Tabela stanów
 
-| Stan | Cewka P5.5 | Styki NC / LOUT | LED P3.1 | Opis |
-|---|---|---|---|---|
-| `OFF` | — | — | wyłączona | Brak 230 V / brak +5 V |
-| `STANDBY` | 1 (cewka ON) | NC otwarte / OFF | świeci ciągle | Moduł zasilany, czekanie na przycisk |
-| `STARTUP` | 0 (cewka OFF) | NC zamknięte / ON | wolne miganie 1 Hz | 90 s na start drukarki |
-| `WORKING` | 0 (cewka OFF) | NC zamknięte / ON | wyłączona | Drukarka zgłasza pracę przez P3.2 |
-| `SHUTDOWN` | 0 (cewka OFF) | NC zamknięte / ON | szybkie miganie 5 Hz | 20 s odliczania do wyłączenia |
-| `NO_KLIPPER` | 0 (cewka OFF) | NC zamknięte / ON | 2 krótkie błyski + przerwa | Brak Klippera po 90 s; maks. 1 h |
-| `FAULT` | 1 (cewka ON) | NC otwarte / OFF | szybkie miganie 10 Hz | Zwarcie 5 V wykryte przez U3 |
+| Stan | Cewka P5.5 | Styki NC / LOUT | LED P3.1 (status) | LED P3.0 (Klipper, czerwona) | Opis |
+|---|---|---|---|---|---|
+| `OFF` | — | — | wyłączona | wyłączona | Brak 230 V / brak +5 V |
+| `STANDBY` | 1 (cewka ON) | NC otwarte / OFF | świeci ciągle | **świeci** (brak Klippera) | Moduł zasilany, czekanie na przycisk |
+| `STARTUP` | 0 (cewka OFF) | NC zamknięte / ON | wolne miganie 1 Hz | **świeci** (czekanie na Klippera) | 90 s na start drukarki |
+| `WORKING` | 0 (cewka OFF) | NC zamknięte / ON | wyłączona | **wyłączona** (Klipper podłączony) | Drukarka zgłasza pracę przez P3.2 |
+| `SHUTDOWN` | 0 (cewka OFF) | NC zamknięte / ON | szybkie miganie 5 Hz | **świeci** (P3.2 = HIGH) | 20 s odliczania do wyłączenia |
+| `NO_KLIPPER` | 0 (cewka OFF) | NC zamknięte / ON | 2 krótkie błyski + przerwa | **świeci** (brak Klippera) | Brak Klippera po 90 s; maks. 1 h |
+| `FAULT` | 1 (cewka ON) | NC otwarte / OFF | szybkie miganie 10 Hz | **świeci** (drukarka OFF) | Zwarcie 5 V wykryte przez U3 |
 
 ## Przejścia
 
@@ -126,15 +126,15 @@ do `SHUTDOWN` — są one poprawne dla Manta. Szczegóły: `docs/manta-klipper.m
 
 ## Stany a Manta M8P / Voron Trident
 
-| Stan | Manta `PS-ON` | `Q2` | `P3.2` | Cewka P5.5 / LOUT | LED `P3.1` |
-|---|---|---|---|---|---|
-| Brak 230 V | brak zasilania | — | — | — | wyłączona |
-| STANBY | niski / brak | zatkany | wysoki | cewka ON / LOUT OFF | świeci ciągle |
-| STARTUP 90 s | niski (start Klippera) | zatkany | wysoki | cewka OFF / LOUT ON | wolne miganie 1 Hz |
-| WORKING | wysoki | przewodzi | niski | cewka OFF / LOUT ON | wyłączona |
-| SHUTDOWN 20 s | niski (`M81`) | zatkany | wysoki | cewka OFF / LOUT ON | szybkie miganie 5 Hz |
-| NO_KLIPPER (do 1 h) | niski / brak | zatkany | wysoki | cewka OFF / LOUT ON | 2 krótkie błyski + przerwa |
-| FAULT | — | — | — | cewka ON / LOUT OFF | szybkie miganie 10 Hz |
+| Stan | Manta `PS-ON` | `Q2` | `P3.2` | Cewka P5.5 / LOUT | LED `P3.0` czerwona (Klipper) | LED `P3.1` status |
+|---|---|---|---|---|---|---|
+| Brak 230 V | brak zasilania | — | — | — | wyłączona | wyłączona |
+| STANBY | niski / brak | zatkany | wysoki | cewka ON / LOUT OFF | świeci (brak Klippera) | świeci ciągle |
+| STARTUP 90 s | niski (start Klippera) | zatkany | wysoki | cewka OFF / LOUT ON | świeci (czekanie) | wolne miganie 1 Hz |
+| WORKING | wysoki | przewodzi | niski | cewka OFF / LOUT ON | **gaśnie** (podłączony) | wyłączona |
+| SHUTDOWN 20 s | niski (`M81`) | zatkany | wysoki | cewka OFF / LOUT ON | świeci | szybkie miganie 5 Hz |
+| NO_KLIPPER (do 1 h) | niski / brak | zatkany | wysoki | cewka OFF / LOUT ON | świeci (brak Klippera) | 2 krótkie błyski + przerwa |
+| FAULT | — | — | — | cewka ON / LOUT OFF | świeci | szybkie miganie 10 Hz |
 
 Uwaga: `PS-ON` z Manty jest stałym poziomem logicznym, nie impulsami.
 Nie ustawiaj `pwm: True` na pinie używanym jako `PS-ON`.

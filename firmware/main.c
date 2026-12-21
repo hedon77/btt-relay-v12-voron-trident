@@ -6,11 +6,12 @@
  * Piny:
  *   P5.4 / pin 1  - przycisk Power (aktywny wysoki, P5.4 jako I/O)
  *   P3.1 / pin 6  - dioda statusu (aktywna wysoka, styki obok GND na UART)
+ *   P3.0 / pin 5  - dioda Klippera (czerwona): ON gdy brak sygnału pracy,
+ *                   OFF gdy Klipper podłączony (P3.2 = LOW w WORKING)
  *   P5.5 / pin 3  - cewka przekaźnika (aktywny wysoki = cewka załączona,
  *                   styki NC otwarte = drukarka OFF; niski = NC zamknięte = drukarka ON)
  *   P3.2 / pin 7  - sygnał pracy drukarki przez Q2 (niski = praca)
  *   P3.3 / pin 8  - zwarcie 5 V z komparatora U3 (niski = awaria)
- *   P3.0 / pin 5  - nieużywany (utrzymywany nisko, dioda OFF wyłączona)
  */
 
 #include <8051.h>
@@ -62,11 +63,13 @@ static void enter_state(uint8_t s)
     switch (s) {
     case ST_STANDBY:
         P5_5 = 1;   /* cewka ON -> NC otwarte -> drukarka OFF */
+        P3_0 = 1;   /* brak Klippera -> dioda czerwona ON */
         P3_1 = 1;
         btn_ctr = 0;
         break;
     case ST_STARTUP:
         P5_5 = 0;   /* cewka OFF -> NC zamknięte -> drukarka ON */
+        P3_0 = 1;   /* czekanie na Klippera -> czerwona ON */
         P3_1 = 1;
         state_timer = T_STARTUP;
         blank_ctr = T_BLANK;
@@ -75,16 +78,19 @@ static void enter_state(uint8_t s)
         break;
     case ST_WORKING:
         P5_5 = 0;
+        P3_0 = 0;   /* Klipper podłączony -> czerwona OFF */
         P3_1 = 0;
         break;
     case ST_SHUTDOWN:
         P5_5 = 0;
+        P3_0 = 1;   /* P3.2 = HIGH (M81) -> brak aktywnego sygnału pracy */
         P3_1 = 1;
         state_timer = T_SHUTDOWN;
         led_ctr = LED_FAST;
         break;
     case ST_NO_KLIPPER:
         P5_5 = 0;   /* drukarka nadal zasilana przez 1 h */
+        P3_0 = 1;   /* brak Klippera -> czerwona ON */
         P3_1 = 1;
         led_ctr = 10;       /* jednostka 100 ms */
         no_phase = 0;
@@ -93,6 +99,7 @@ static void enter_state(uint8_t s)
         break;
     case ST_FAULT:
         P5_5 = 1;   /* cewka ON -> NC otwarte -> drukarka OFF */
+        P3_0 = 1;   /* drukarka OFF -> brak Klippera -> czerwona ON */
         P3_1 = 1;
         led_ctr = LED_FAULT;
         break;
@@ -210,8 +217,8 @@ void timer0_isr(void) __interrupt(1)
 
 void main(void)
 {
-    /* Dioda statusu: P3.1 push-pull, P3.0 nisko (dioda OFF wyłączona) */
-    P3_0 = 0;
+    /* P3.1 dioda statusu push-pull; P3.0 dioda Klippera (czerwona) push-pull */
+    P3_0 = 1;
     P3_1 = 1;
     P3_2 = 1;
     P3_3 = 1;

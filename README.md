@@ -19,6 +19,8 @@ BIGTREETECH Relay V1.2 opartego o mikrokontroler STC15W201S.
 
 - `P5.4` (pin 1) pełni rolę wejścia przycisku Power (aktywny wysoki).
 - `P3.1/TxD` (pin 6) steruje diodą statusu (aktywna wysoka, obok GND na złączu UART).
+- `P3.0/RxD` (pin 5) steruje czerwoną diodą Klippera: świeci, gdy brak
+  sygnału pracy z Klippera, gaśnie gdy Klipper jest podłączony (`P3.2 = LOW`).
 - `P5.5` (pin 3) steruje cewką przekaźnika; styki NC są otwarte przy
   `P5.5 = 1` (drukarka OFF), a zamknięte przy `P5.5 = 0` (drukarka ON).
 - `P3.2` (pin 7) odczytuje sygnał pracy/wyłączenia z drukarki (`PS_ON_IN`).
@@ -56,7 +58,7 @@ make -C firmware
 ```
 
 Wynik: `firmware/build/firmware.ihx` oraz `firmware/build/firmware.bin`
-(679 bajtów kodu — mieści się zarówno w 1 KB Flash STC15W201S, jak i w
+(691 bajtów kodu — mieści się zarówno w 1 KB Flash STC15W201S, jak i w
 wykrytym na testowanej płytce STC15W204S z 4 KB Flash).
 
 Wymagane ustawienie zegara: **11.0592 MHz** (wewnętrzny RC), a pin 1 jako
