@@ -56,7 +56,7 @@ make -C firmware
 ```
 
 Wynik: `firmware/build/firmware.ihx` oraz `firmware/build/firmware.bin`
-(556 bajtów kodu — mieści się zarówno w 1 KB Flash STC15W201S, jak i w
+(679 bajtów kodu — mieści się zarówno w 1 KB Flash STC15W201S, jak i w
 wykrytym na testowanej płytce STC15W204S z 4 KB Flash).
 
 Wymagane ustawienie zegara: **11.0592 MHz** (wewnętrzny RC), a pin 1 jako

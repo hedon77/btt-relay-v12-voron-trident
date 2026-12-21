@@ -28,20 +28,22 @@ __sbit __at (0xCD) P5_5;
 #define T0_RELOAD_H 0xDC
 #define T0_RELOAD_L 0x00
 
-#define T_STARTUP   6000u   /* 60 s */
+#define T_STARTUP   9000u   /* 90 s */
 #define T_SHUTDOWN  2000u   /* 20 s */
 #define T_BLANK       50u   /* 0.5 s */
+#define T_NO_KLIPPER 3600u  /* 1 h w sekundach */
 #define LED_SLOW      50u   /* 500 ms */
 #define LED_FAST      10u   /* 100 ms */
 #define LED_FAULT      5u   /* 50 ms -> 10 Hz */
 #define BTN_DEBOUNCE   3u   /* 30 ms */
 #define BTN_POWEROFF 500u   /* 5 s przytrzymania */
 
-#define ST_STANDBY  0u
-#define ST_STARTUP  1u
-#define ST_WORKING  2u
-#define ST_SHUTDOWN 3u
-#define ST_FAULT    4u
+#define ST_STANDBY     0u
+#define ST_STARTUP     1u
+#define ST_WORKING     2u
+#define ST_SHUTDOWN    3u
+#define ST_NO_KLIPPER  4u
+#define ST_FAULT       5u
 
 static volatile __bit tick_flag;
 static uint8_t state;
@@ -50,6 +52,8 @@ static uint8_t led_ctr;
 static uint8_t blank_ctr;
 static uint8_t btn_ctr;
 static uint16_t btn_hold;
+static uint8_t sec_div;
+static uint8_t no_phase;
 
 static void enter_state(uint8_t s)
 {
@@ -79,7 +83,15 @@ static void enter_state(uint8_t s)
         state_timer = T_SHUTDOWN;
         led_ctr = LED_FAST;
         break;
-    default: /* ST_FAULT */
+    case ST_NO_KLIPPER:
+        P5_5 = 0;   /* drukarka nadal zasilana przez 1 h */
+        P3_0 = 1;
+        led_ctr = 10;       /* jednostka 100 ms */
+        no_phase = 0;
+        state_timer = T_NO_KLIPPER;
+        sec_div = 0;
+        break;
+    case ST_FAULT:
         P5_5 = 1;   /* cewka ON -> NC otwarte -> drukarka OFF */
         P3_0 = 1;
         led_ctr = LED_FAULT;
@@ -90,7 +102,7 @@ static void enter_state(uint8_t s)
 static void on_tick(void)
 {
     /* Przytrzymanie P5.4 przez 5 s w stanie aktywnym = wymuszone wyłączenie */
-    if (state >= ST_STARTUP && state <= ST_SHUTDOWN) {
+    if (state >= ST_STARTUP && state <= ST_NO_KLIPPER) {
         if (P5_4) {
             if (++btn_hold >= BTN_POWEROFF) {
                 enter_state(ST_STANDBY);
@@ -129,7 +141,7 @@ static void on_tick(void)
             }
         }
         if (--state_timer == 0)
-            enter_state(ST_STANDBY);
+            enter_state(ST_NO_KLIPPER);
         break;
 
     case ST_WORKING:
@@ -154,6 +166,30 @@ static void on_tick(void)
         }
         if (--state_timer == 0)
             enter_state(ST_STANDBY);
+        break;
+
+    case ST_NO_KLIPPER:
+        if (--led_ctr == 0) {
+            led_ctr = 10;
+            if (++no_phase >= 11)
+                no_phase = 0;
+            P3_0 = (no_phase == 0 || no_phase == 2);
+        }
+        if (++sec_div >= 100) {
+            sec_div = 0;
+            if (--state_timer == 0) {
+                enter_state(ST_STANDBY);
+                break;
+            }
+        }
+        if (!P3_3) {
+            enter_state(ST_FAULT);
+            break;
+        }
+        if (!P3_2) {
+            enter_state(ST_WORKING);
+            break;
+        }
         break;
 
     default: /* ST_FAULT */

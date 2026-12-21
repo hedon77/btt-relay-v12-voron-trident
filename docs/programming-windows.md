@@ -77,5 +77,5 @@ właściwy port z Menedżera urządzeń.
   konwerter 3,3 V.
 - Brak komunikacji przy podłączonym 230 V — sprawdź połączenia i pamiętaj,
   że przy programowaniu lepiej używać wyłącznie 5 V.
-- Złe czasy pracy (60 s / 20 s, miganie) — sprawdź, czy wybrano 11.0592 MHz
+- Złe czasy pracy (90 s / 20 s, miganie) — sprawdź, czy wybrano 11.0592 MHz
   i czy w firmware nie zmieniano `T0_RELOAD_H/L` bez zmiany zegara.

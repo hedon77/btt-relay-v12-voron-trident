@@ -61,9 +61,10 @@ wentylatora (np. `PE5`) skonfigurowanego jako zwykłe wyjście cyfrowe
 |---|---|---|---|---|---|
 | Brak 230 V | brak zasilania | — | — | — | wyłączona |
 | STANBY | niski / brak | zatkany | wysoki | cewka ON / NC otwarte / LOUT OFF | świeci ciągle |
-| STARTUP 60 s | niski (Klipper startuje) | zatkany | wysoki | cewka OFF / NC zamknięte / LOUT ON | wolne miganie 1 Hz |
+| STARTUP 90 s | niski (Klipper startuje) | zatkany | wysoki | cewka OFF / NC zamknięte / LOUT ON | wolne miganie 1 Hz |
 | WORKING | **wysoki** | przewodzi | **niski** | cewka OFF / NC zamknięte / LOUT ON | wyłączona |
 | SHUTDOWN 20 s | **niski** (`M81`/`SET_PIN 0`) | zatkany | **wysoki** | cewka OFF / NC zamknięte / LOUT ON | szybkie miganie 5 Hz |
+| NO_KLIPPER (do 1 h) | niski / brak | zatkany | wysoki | cewka OFF / NC zamknięte / LOUT ON | 2 krótkie błyski + przerwa |
 | FAULT (zwarcie 5 V) | — | — | — | cewka ON / NC otwarte / LOUT OFF | szybkie miganie 10 Hz |
 
 Podsumowanie polaryzacji:
@@ -80,19 +81,25 @@ W firmware `firmware/main.c` odpowiadają za to warunki `if (!P3_2)`
 1. Włącznik główny ON → moduł w STANBY (cewka załączona, NC otwarte),
    dioda `P3.0` świeci ciągle.
 2. Przycisk Power (`P5.4`) → cewka wyłączona, NC zamyka LOUT, Manta dostaje
-   zasilanie, start 60 s.
+   zasilanie, start 90 s.
 3. Klipper startuje i ustawia `PC3 = HIGH` → `P3.2 = LOW` → WORKING, dioda OFF.
+   Jeśli po 90 s brak `P3.2` → `NO_KLIPPER`: dioda sygnalizuje awarię
+   (2 krótkie błyski + przerwa), drukarka nadal zasilana, maks. 1 h; potem
+   automatyczny powrót do STANBY (`LOUT OFF`).
 4. Koniec druku `M81` / `SET_PIN ... VALUE=0` → `P3.2 = HIGH` → 20 s
    szybkiego migania; po 20 s cewka ON (NC otwarte, LOUT OFF), powrót do STANBY.
 5. Ręczne wyłączenie awaryjne: przytrzymanie przycisku na module przez 5 s
-   w stanie STARTUP/WORKING/SHUTDOWN → natychmiast cewka ON (NC otwarte,
-   LOUT OFF) i powrót do STANBY.
+   w stanie STARTUP/WORKING/SHUTDOWN/NO_KLIPPER → natychmiast cewka ON
+   (NC otwarte, LOUT OFF) i powrót do STANBY.
 
 ## Czas startu i Klipper
 
-- Standardowy start w firmware to 60 s (`T_STARTUP = 6000u`).
-- Jeśli Manta z CB1/CM4 startuje dłużej niż 60 s, zwiększ stałą w
-  `firmware/main.c`, np. `9000u` (90 s) lub `12000u` (120 s).
+- Standardowy start w firmware to 90 s (`T_STARTUP = 9000u`).
+- Po 90 s bez `PS_ON` moduł przechodzi w `NO_KLIPPER` (sygnalizacja awarii,
+  drukarka nadal zasilana) i wyłącza ją automatycznie dopiero po 1 godzinie
+  (`T_NO_KLIPPER = 3600u` sekund) lub po przytrzymaniu przycisku 5 s.
+- Jeśli Manta z CB1/CM4 startuje dłużej niż 90 s, można zwiększyć `T_STARTUP`
+  w `firmware/main.c`, np. do `12000u` (120 s).
 - Można też ustawić `PC3` wysoko już w firmware MCU Manty (opcja
   „GPIO pins to set at micro-controller startup”), ale tylko jeśli nie
   koliduje to z używanym SPI2.

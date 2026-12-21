@@ -104,3 +104,6 @@ Po zakończeniu powinien pojawić się komunikat o sukcesie i weryfikacji pamię
   CH340/CP2102.
 - Za szybkie/wolne czasy po wgraniu — sprawdź, czy ustawiono 11.0592 MHz
   (`-t 11059`); przy innym zegarze trzeba zmienić `T0_RELOAD_H/L` w firmware.
+- `NO_KLIPPER` po 90 s sygnalizuje brak Klippera (2 krótkie błyski), a po
+  1 h automatycznie wyłącza drukarkę; ręcznie można wyłączyć przytrzymaniem
+  przycisku 5 s.

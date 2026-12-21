@@ -28,13 +28,17 @@ główny jest załączony).
 ## Parametry czasowe
 
 - Tick timera: 10 ms (Timer0 lub Timer2, przerwanie).
-- Start: 60 s = 6000 ticków.
+- Start: 90 s = 9000 ticków.
 - Odliczanie wyłączenia: 20 s = 2000 ticków.
+- `NO_KLIPPER`: brak sygnału z Klippera po 90 s → sygnalizacja awarii przez 1 h
+  (3600 s), potem automatyczne wyłączenie do STANDBY.
 - Wymuszone wyłączenie przyciskiem: przytrzymanie **5 s** = 500 ticków.
 - Blanking detekcji zwarcia po załączeniu zasilania drukarki: 500 ms.
 - Miganie powolne: 1 Hz (500 ms on / 500 ms off).
 - Miganie szybkie: 5 Hz (100 ms on / 100 ms off).
-- Wzór awarii: bardzo szybkie miganie 10 Hz (50 ms on / 50 ms off).
+- Wzór `NO_KLIPPER`: 2 krótkie błyski (100 ms on / 100 ms off ×2)
+  + przerwa ok. 800 ms.
+- Wzór awarii zwarcia: bardzo szybkie miganie 10 Hz (50 ms on / 50 ms off).
 
 ## Tabela stanów
 
@@ -42,9 +46,10 @@ główny jest załączony).
 |---|---|---|---|---|
 | `OFF` | — | — | wyłączona | Brak 230 V / brak +5 V |
 | `STANDBY` | 1 (cewka ON) | NC otwarte / OFF | świeci ciągle | Moduł zasilany, czekanie na przycisk |
-| `STARTUP` | 0 (cewka OFF) | NC zamknięte / ON | wolne miganie 1 Hz | 60 s na start drukarki |
+| `STARTUP` | 0 (cewka OFF) | NC zamknięte / ON | wolne miganie 1 Hz | 90 s na start drukarki |
 | `WORKING` | 0 (cewka OFF) | NC zamknięte / ON | wyłączona | Drukarka zgłasza pracę przez P3.2 |
 | `SHUTDOWN` | 0 (cewka OFF) | NC zamknięte / ON | szybkie miganie 5 Hz | 20 s odliczania do wyłączenia |
+| `NO_KLIPPER` | 0 (cewka OFF) | NC zamknięte / ON | 2 krótkie błyski + przerwa | Brak Klippera po 90 s; maks. 1 h |
 | `FAULT` | 1 (cewka ON) | NC otwarte / OFF | szybkie miganie 10 Hz | Zwarcie 5 V wykryte przez U3 |
 
 ## Przejścia
@@ -56,12 +61,13 @@ główny jest załączony).
 ### STANDBY
 - `P3.3` ignorowane (przy wyłączonym LOUT 5 V z drukarki nie występuje).
 - Krótkie naciśnięcie przycisku P5.4 → `STARTUP`: `P5.5 = 0`, NC zamknięte,
-  LOUT ON, start licznika 60 s.
+  LOUT ON, start licznika 90 s.
 
 ### Przytrzymanie przycisku 5 s (dowolny stan aktywny)
-- `STARTUP`, `WORKING`, `SHUTDOWN`: nieprzerwane przytrzymanie P5.4 przez
-  5 s (500 ticków) → natychmiastowe `P5.5 = 1` (cewka ON, NC otwarte,
-  LOUT OFF), anulowanie odliczania i powrót do `STANDBY` (dioda świeci ciągle).
+- `STARTUP`, `WORKING`, `SHUTDOWN`, `NO_KLIPPER`: nieprzerwane przytrzymanie
+  P5.4 przez 5 s (500 ticków) → natychmiastowe `P5.5 = 1` (cewka ON, NC
+  otwarte, LOUT OFF), anulowanie odliczania i powrót do `STANDBY`
+  (dioda świeci ciągle).
 - Puszczenie przycisku przed 5 s zeruje licznik przytrzymania.
 - W stanach aktywnych krótkie naciśnięcie jest ignorowane.
 - W `FAULT` przycisk jest ignorowany (wyjście przez power-cycle).
@@ -71,7 +77,8 @@ główny jest załączony).
 - Przez pierwsze 500 ms `P3.3` jest maskowane (blanking).
 - Po blankingu: jeśli `P3.3 = 0` → `FAULT` (`P5.5 = 1`, LOUT OFF).
 - Jeśli `P3.2` zgłosi pracę → `WORKING`.
-- Jeśli minie 60 s bez `P3.2` → `P5.5 = 1` (NC otwarte, LOUT OFF) → `STANDBY`.
+- Jeśli minie 90 s bez `P3.2` → `NO_KLIPPER` (`P5.5 = 0`, LOUT nadal ON,
+  sygnalizacja awarii).
 
 ### WORKING
 - LED wyłączona.
@@ -85,9 +92,21 @@ główny jest załączony).
   wyłączania drukarki; w przeciwnym razie można maskować detekcję w tym stanie).
 - Po 20 s → `P5.5 = 1` (NC otwarte, LOUT OFF) → `STANDBY`.
 
+### NO_KLIPPER — brak połączenia z Klipperem
+- Wejście: `STARTUP` po 90 s bez `P3.2 = LOW`.
+- `P5.5 = 0`, NC zamknięte, LOUT ON — drukarka pozostaje zasilana.
+- LED P3.0: 2 krótkie błyski (100 ms on / 100 ms off ×2) + przerwa ~800 ms.
+- Trwa maksymalnie **1 godzinę** (3600 s):
+  - jeśli `P3.2 = LOW` (Klipper wystartuje) → `WORKING`, LED gaśnie,
+  - jeśli `P3.3 = 0` (zwarcie 5 V) → `FAULT`, natychmiast `P5.5 = 1`
+    (NC otwarte, LOUT OFF), LED 10 Hz,
+  - po 1 h → `STANDBY` (`P5.5 = 1`, NC otwarte, LOUT OFF), LED świeci ciągle,
+  - przytrzymanie przycisku 5 s → `STANDBY` (natychmiastowe OFF).
+- Krótkie naciśnięcie przycisku w `NO_KLIPPER` jest ignorowane.
+
 ### FAULT
 - Wejście: `P3.3 = 0` przy załączonym LOUT (STARTUP po blankingu,
-  WORKING, SHUTDOWN).
+  WORKING, SHUTDOWN, NO_KLIPPER).
 - Działanie: natychmiast `P5.5 = 1` (cewka ON, NC otwarte, LOUT OFF),
   LED miga 10 Hz (50 ms on / 50 ms off).
 - Stan zatrzaśnięty — nie wraca automatycznie do STANDBY.
@@ -111,9 +130,10 @@ do `SHUTDOWN` — są one poprawne dla Manta. Szczegóły: `docs/manta-klipper.m
 |---|---|---|---|---|---|
 | Brak 230 V | brak zasilania | — | — | — | wyłączona |
 | STANBY | niski / brak | zatkany | wysoki | cewka ON / LOUT OFF | świeci ciągle |
-| STARTUP 60 s | niski (start Klippera) | zatkany | wysoki | cewka OFF / LOUT ON | wolne miganie 1 Hz |
+| STARTUP 90 s | niski (start Klippera) | zatkany | wysoki | cewka OFF / LOUT ON | wolne miganie 1 Hz |
 | WORKING | wysoki | przewodzi | niski | cewka OFF / LOUT ON | wyłączona |
 | SHUTDOWN 20 s | niski (`M81`) | zatkany | wysoki | cewka OFF / LOUT ON | szybkie miganie 5 Hz |
+| NO_KLIPPER (do 1 h) | niski / brak | zatkany | wysoki | cewka OFF / LOUT ON | 2 krótkie błyski + przerwa |
 | FAULT | — | — | — | cewka ON / LOUT OFF | szybkie miganie 10 Hz |
 
 Uwaga: `PS-ON` z Manty jest stałym poziomem logicznym, nie impulsami.

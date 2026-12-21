@@ -112,7 +112,7 @@ wykrył na testowanej płytce:
   `clock_source=internal`, `watchdog_por_enabled=False`,
   `low_voltage_reset=True`.
 
-STC15W204S jest zgodny programowo z STC15W201S; firmware 556 B mieści się
+STC15W204S jest zgodny programowo z STC15W201S; firmware 679 B mieści się
 w obu wersjach. W STC-ISP przy ręcznym wyborze warto wybrać model zgodny
 z rzeczywistym chipem (`STC15W204S`), a `stcgal` wykrywa go automatycznie.
 

@@ -57,7 +57,7 @@ make -C firmware
 Wynik: `firmware/build/firmware.ihx` (Intel HEX) i `firmware/build/firmware.bin`.
 
 Kod jest kompilowany z `FOSC = 11.0592 MHz`. W STC-ISP należy wybrać taką
-samą częstotliwość wewnętrznego RC (11.0592 MHz), inaczej czasy 60 s / 20 s
+samą częstotliwość wewnętrznego RC (11.0592 MHz), inaczej czasy 90 s / 20 s
 i miganie będą przesunięte.
 
 ## Opisy programowania dla systemów
