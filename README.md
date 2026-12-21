@@ -11,6 +11,8 @@ BIGTREETECH Relay V1.2 opartego o mikrokontroler STC15W201S.
 - `docs/wiring.md` — sposób podłączenia 230 V, przycisku i diody.
 - `docs/state-machine.md` — docelowa logika pracy i dioda statusu.
 - `docs/isp.md` — programowanie mikrokontrolera przez UART/ISP.
+- `docs/programming-linux.md` — programowanie na Linux (SDCC + stcgal).
+- `docs/programming-windows.md` — programowanie na Windows (STC-ISP / stcgal).
 - `docs/manta-klipper.md` — konfiguracja Manta M8P, Klipper i Voron Trident.
 
 ## Cel modyfikacji

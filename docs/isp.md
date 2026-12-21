@@ -52,6 +52,11 @@ Kod jest kompilowany z `FOSC = 11.0592 MHz`. W STC-ISP należy wybrać taką
 samą częstotliwość wewnętrznego RC (11.0592 MHz), inaczej czasy 60 s / 20 s
 i miganie będą przesunięte.
 
+## Opisy programowania dla systemów
+
+- Linux (SDCC + stcgal): `docs/programming-linux.md`
+- Windows (STC-ISP lub stcgal): `docs/programming-windows.md`
+
 ## Wgrywanie przez stcgal (UART)
 
 ```bash
