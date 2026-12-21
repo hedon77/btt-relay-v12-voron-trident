@@ -16,10 +16,10 @@
 - Tick timera: 10 ms (Timer0 lub Timer2, przerwanie).
 - Start: 60 s = 6000 ticków.
 - Odliczanie wyłączenia: 20 s = 2000 ticków.
-- Blanking detekcji zwarcia po załączeniu przekaźnika: 300–500 ms.
+- Blanking detekcji zwarcia po załączeniu przekaźnika: 500 ms.
 - Miganie powolne: 1 Hz (500 ms on / 500 ms off).
 - Miganie szybkie: 5 Hz (100 ms on / 100 ms off).
-- Wzór awarii: 3 szybkie błyski (100 ms on / 100 ms off) + przerwa 700 ms.
+- Wzór awarii: bardzo szybkie miganie 10 Hz (50 ms on / 50 ms off).
 
 ## Tabela stanów
 
@@ -30,7 +30,7 @@
 | `STARTUP` | ON | wolne miganie 1 Hz | 60 s na start drukarki |
 | `WORKING` | ON | wyłączona | Drukarka zgłasza pracę przez P3.2 |
 | `SHUTDOWN` | ON | szybkie miganie 5 Hz | 20 s odliczania do wyłączenia |
-| `FAULT` | OFF | 3 szybkie błyski + przerwa | Zwarcie 5 V wykryte przez U3 |
+| `FAULT` | OFF | szybkie miganie 10 Hz | Zwarcie 5 V wykryte przez U3 |
 
 ## Przejścia
 
@@ -44,7 +44,7 @@
 
 ### STARTUP
 - LED wolno miga.
-- Przez pierwsze 300–500 ms `P3.3` jest maskowane (blanking).
+- Przez pierwsze 500 ms `P3.3` jest maskowane (blanking).
 - Po blankingu: jeśli `P3.3 = 0` → `FAULT` (natychmiast przekaźnik OFF).
 - Jeśli `P3.2` zgłosi pracę → `WORKING`.
 - Jeśli minie 60 s bez `P3.2` → przekaźnik OFF → `STANDBY`.
@@ -64,13 +64,10 @@
 ### FAULT
 - Wejście: `P3.3 = 0` przy załączonym przekaźniku (STARTUP po blankingu,
   WORKING, SHUTDOWN).
-- Działanie: natychmiast `P5.5 = 0`, LED 3 szybkie błyski + przerwa.
+- Działanie: natychmiast `P5.5 = 0`, LED miga 10 Hz (50 ms on / 50 ms off).
 - Stan zatrzaśnięty — nie wraca automatycznie do STANDBY.
-- Wyjście:
-  - zalecane: wyłączenie i ponowne włączenie włącznika głównego,
-  - opcjonalnie: długie przytrzymanie przycisku >3 s = próba restartu;
-    przekaźnik ON, po blankingu ponowne sprawdzenie `P3.3` — jeśli nadal 0,
-    powrót do `FAULT`.
+- Wyjście: wyłączenie i ponowne włączenie włącznika głównego (power-cycle).
+  Przycisk P5.4 jest w stanie FAULT ignorowany.
 
 ## Polaryzacja P3.2
 

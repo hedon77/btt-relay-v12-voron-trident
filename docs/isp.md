@@ -39,6 +39,32 @@
 - Nie wymuszaj w firmware jednoczesnego silnego wyjścia na P3.0, gdy podłączony
   jest zewnętrzny konwerter; w trybie ISP user firmware nie działa.
 
+## Budowanie firmware
+
+```bash
+sudo apt-get install sdcc
+make -C firmware
+```
+
+Wynik: `firmware/build/firmware.ihx` (Intel HEX) i `firmware/build/firmware.bin`.
+
+Kod jest kompilowany z `FOSC = 11.0592 MHz`. W STC-ISP należy wybrać taką
+samą częstotliwość wewnętrznego RC (11.0592 MHz), inaczej czasy 60 s / 20 s
+i miganie będą przesunięte.
+
+## Wgrywanie przez stcgal (UART)
+
+```bash
+python3 -m pip install --user --break-system-packages stcgal
+stcgal -P stc15 -p /dev/ttyUSB0 -t 11059 -o reset_pin_enabled=0 \
+    firmware/build/firmware.ihx
+```
+
+Po uruchomieniu `stcgal` wykonaj **zimny start** modułu (odłącz i podłącz
+zasilanie). Parametr `reset_pin_enabled=0` ustawia pin 1 jako `P5.4/I/O`.
+Jeśli port szeregowy ma inną nazwę, zmień `/dev/ttyUSB0` (sprawdź
+`ls /dev/ttyUSB*` lub `dmesg`).
+
 ## Powrót do sprzętowego resetu
 
 Jeśli w przyszłości pin 1 ma znów pełnić funkcję `RST`, w STC-ISP należy

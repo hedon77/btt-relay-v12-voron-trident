@@ -28,3 +28,17 @@ i podłączanie przewodów wykonuj przy odłączonym zasilaniu sieciowym.
 ## Licencja
 
 MIT — szczegóły w pliku `LICENSE`.
+
+## Firmware
+
+Źródła firmware znajdują się w `firmware/main.c` (SDCC, mcs51).
+
+```bash
+make -C firmware
+```
+
+Wynik: `firmware/build/firmware.ihx` oraz `firmware/build/firmware.bin`
+(502 bajty kodu — mieści się w 1 KB Flash STC15W201S).
+
+Wymagane ustawienie zegara: **11.0592 MHz** (wewnętrzny RC), a pin 1 jako
+`P5.4/I/O` (nie `RST`). Szczegóły w `docs/isp.md`.
